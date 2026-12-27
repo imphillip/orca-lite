@@ -115,6 +115,7 @@ docs/**
 !docs/ARCHITECTURE.md
 !docs/GLOSSARY.md
 !docs/development.md
+!docs/orca-lite.md
 !docs/styleguide/
 !docs/styleguide/**
 !docs/agents-md-refs/
