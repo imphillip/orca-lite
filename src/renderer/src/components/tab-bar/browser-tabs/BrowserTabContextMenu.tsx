@@ -1,3 +1,4 @@
+import { SidebarCloseItems } from '../pane-actions/SidebarCloseItems'
 import { CopyX, Files, Pin, PinOff, Volume2, VolumeX, X } from 'lucide-react'
 import {
   ContextMenuContent,
@@ -51,6 +52,10 @@ export function BrowserTabContextMenu({
   onTogglePin,
   onClose,
   onCloseOthers,
+  hasTabsToLeft,
+  hasTabsToRight,
+  onCloseToLeft,
+  onCloseToRight,
   onOpenExternally
 }: {
   tab: BrowserWorkspace
@@ -66,6 +71,10 @@ export function BrowserTabContextMenu({
   onTogglePin: () => void
   onClose: () => void
   onCloseOthers: () => void
+  hasTabsToLeft: boolean
+  hasTabsToRight: boolean
+  onCloseToLeft: () => void
+  onCloseToRight: () => void
   onOpenExternally: (url: string) => void
 }): React.JSX.Element {
   const t = useTranslate()
@@ -108,6 +117,12 @@ export function BrowserTabContextMenu({
         <CopyX className="size-3.5" />
         {t('components.tab.bar.BrowserTab.closeOthers', 'Close others')}
       </ContextMenuItem>
+      <SidebarCloseItems
+        hasTabsToLeft={hasTabsToLeft}
+        hasTabsToRight={hasTabsToRight}
+        onCloseToLeft={() => onCloseToLeft()}
+        onCloseToRight={() => onCloseToRight()}
+      />
     </ContextMenuContent>
   )
 }

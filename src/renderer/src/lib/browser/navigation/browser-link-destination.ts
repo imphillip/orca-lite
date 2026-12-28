@@ -258,7 +258,8 @@ export function selectBrowserLinkDestination(
   }
   let groupId = intent?.targetGroupId
   const focusedGroupId = state.activeGroupIdByWorktree[worktreeId]
-  const inSourceGroup = !groupId && opensLinksAsTab(state.settings)
+  const inSourceGroup =
+    !groupId && (state.settings?.classicWorkspaceLayout !== true || opensLinksAsTab(state.settings))
   if (!groupId && matchesByTab.size > 0 && (reusePage || !inSourceGroup)) {
     groupId =
       findVisibleBrowserLinkTarget(state, worktreeId, (tab) => matchesByTab.has(tab.id))

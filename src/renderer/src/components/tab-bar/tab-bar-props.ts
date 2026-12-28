@@ -10,6 +10,9 @@ import type { HoveredTabInsertion } from '../tab-group/drag/tab-insertion'
 import type { TabCreateEntryArgs } from './create-entry/tab-create-entry-action'
 
 export type TabBarProps = {
+  mode?: 'strip' | 'title' | 'sidebar'
+  createTarget?: HTMLElement | null
+  expanded?: boolean
   tabs: (TerminalTab & { unifiedTabId?: string })[]
   activeTabId: string | null
   groupId?: string

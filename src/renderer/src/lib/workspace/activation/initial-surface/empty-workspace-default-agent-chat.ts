@@ -1,4 +1,5 @@
 import { pickTuiAgent } from '../../../../../../shared/agent-launch/catalog/tui-agent-selection'
+import type { TuiAgent } from '#shared/agent-launch/catalog/tui-agent'
 import { newAgentLaunchesMayOpenChats } from '@/runtime/native-chat/local-sessions/local-structured-chats'
 import { acquireAgentLaunchChoices } from '../../../agent-session/launch/inventory/host-chat-program-acquisition'
 import { useAppStore } from '@/store/index'
@@ -32,7 +33,6 @@ function defaultChatHost(state: AppState, worktreeId: string): DefaultChatHost |
   // Why the owner's copy: a paired host keeps its own default agent.
   const preferences = readAgentLaunchPreferencesForWorktree(state, worktreeId)
   const chosen = preferences.defaultTuiAgent
-  // Why: only a saved agent asks for a chat here; Auto must not turn catalog order into a launch (#36594).
   if (!chosen || chosen === 'blank' || !newAgentLaunchesMayOpenChats(state.settings)) {
     return undefined
   }
@@ -90,6 +90,41 @@ export function openDefaultAgentChatInEmptyWorkspace(
   if (!agent) {
     return null
   }
+  return openEmptyWorkspaceChat(worktreeId, agent, seedShell, initialCwd)
+}
+
+export async function findInitialHomeChatAgent(worktreeId: string) {
+  const state = useAppStore.getState()
+  const target = parseAgentDetectionTargetKey(
+    getContextualAgentDetectionTargetKeyForWorktree(state, worktreeId)
+  )
+  if (!target) {
+    return null
+  }
+  const workspace = worktreeLaunchWorkspace(worktreeId)
+  const { detected, offered } = await acquireAgentLaunchChoices(
+    workspace,
+    () => ensureDetectedAgentsForTarget(state, target),
+    undefined,
+    true
+  )
+  const current = useAppStore.getState()
+  const disabled = readAgentLaunchPreferencesForWorktree(current, worktreeId).disabledTuiAgents
+  const supportsChat = (agent: TuiAgent) =>
+    agentChoiceOpensAsChat(current, agent, workspace, detected)
+  return (
+    pickTuiAgent(null, (detected ?? []).filter(supportsChat), disabled) ??
+    pickTuiAgent(null, offered.filter(supportsChat), disabled)
+  )
+}
+
+export function openEmptyWorkspaceChat(
+  worktreeId: string,
+  agent: TuiAgent,
+  seedShell: () => boolean,
+  initialCwd?: string
+) {
+  const state = useAppStore.getState()
   // No user gesture: opening this empty workspace is the one action this chat serves.
   const agentSessionLaunchPlan = planAgentSessionLaunch(state, {
     requestId: createNonSecureContextUuid(),

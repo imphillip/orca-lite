@@ -35,8 +35,11 @@ export function resolveTabInsertion(
   if (!center) {
     return null
   }
-  const midpoint = event.over.rect.left + event.over.rect.width / 2
-  const side = center.x < midpoint && !overData.fixedFirst ? 'left' : 'right'
+  const midpoint = overData.vertical
+    ? event.over.rect.top + event.over.rect.height / 2
+    : event.over.rect.left + event.over.rect.width / 2
+  const side =
+    (overData.vertical ? center.y : center.x) < midpoint && !overData.fixedFirst ? 'left' : 'right'
   const clamp = overData.fixedFirst
     ? !activeData.isPinned
     : !!activeData.isPinned !== !!overData.isPinned

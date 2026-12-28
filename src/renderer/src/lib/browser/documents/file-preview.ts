@@ -301,9 +301,12 @@ export function openFilePreviewToSide(params: {
 
   // Keep paired side splits unfocused; host snapshots interpret activated empty groups as terminals.
   const activate = !runtimeEnvironmentIdOrLocalUnlessTwin(state, worktreeId)
-  const placement = existingSibling
-    ? { targetGroupId: existingSibling }
-    : { split: { sourceGroupId, splitDirection: 'right' as const, activate } }
+  const placement =
+    state.settings?.classicWorkspaceLayout !== true
+      ? { targetGroupId: sourceGroupId }
+      : existingSibling
+        ? { targetGroupId: existingSibling }
+        : { split: { sourceGroupId, splitDirection: 'right' as const, activate } }
 
   if (plan.status === 'doc-preview') {
     openDocPreviewTab(

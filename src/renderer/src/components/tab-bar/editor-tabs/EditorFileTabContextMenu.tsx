@@ -1,3 +1,4 @@
+import { SidebarCloseItems } from '../pane-actions/SidebarCloseItems'
 import { Copy, CopyX, ExternalLink, Eye, ListX, Pencil, Pin, PinOff, X } from 'lucide-react'
 import {
   ContextMenuItem,
@@ -75,6 +76,10 @@ export function EditorFileTabContextMenu({
   onTogglePin,
   onClose,
   onCloseOthers,
+  hasTabsToLeft,
+  hasTabsToRight,
+  onCloseToLeft,
+  onCloseToRight,
   onCloseAll,
   onCloseSplitPane,
   onOpenMarkdownPreview
@@ -149,6 +154,12 @@ export function EditorFileTabContextMenu({
         <CopyX className="size-3.5" />
         {t('components.tab.bar.EditorFileTabContextMenu.closeOthers', 'Close Others')}
       </ContextMenuItem>
+      <SidebarCloseItems
+        hasTabsToLeft={hasTabsToLeft}
+        hasTabsToRight={hasTabsToRight}
+        onCloseToLeft={() => onCloseToLeft()}
+        onCloseToRight={() => onCloseToRight()}
+      />
       <ContextMenuItem onSelect={onCloseAll}>
         <ListX className="size-3.5" />
         {t('auto.components.tab.bar.EditorFileTabContextMenu.ba1369dd24', 'Close All Editor Tabs')}

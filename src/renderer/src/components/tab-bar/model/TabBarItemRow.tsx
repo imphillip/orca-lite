@@ -16,7 +16,11 @@ import { readStructuredChatSessionNamingOnTabHost } from '@/runtime/native-chat/
 import { forkSourceTooltipText } from '../../native-chat/fork/fork-marked-name-text'
 import { defaultAgentChatLabel } from '../../../../../shared/agent-session/conversation-naming/agent-session-chat-label'
 import { useAppStore } from '../../../store/index'
-import { useAppStoreFieldsWhen, useAppStoreKeyWhen } from '@/store/use-app-store-keys'
+import {
+  useAppStoreKey,
+  useAppStoreFieldsWhen,
+  useAppStoreKeyWhen
+} from '@/store/use-app-store-keys'
 import {
   useLiveTabLabel,
   useLiveTerminalTabTitle
@@ -170,8 +174,13 @@ function TabBarItemRow({
     displayTitleOverride !== undefined && displayTitleBase !== undefined
       ? { label: displayTitleOverride, baseTitle: displayTitleBase }
       : undefined
+  const vertical = useAppStoreKey(
+    'settings',
+    (settings) => settings?.classicWorkspaceLayout !== true
+  )
   const dragData: TabDragItemData = {
     kind: 'tab',
+    vertical,
     isPinned: item.isPinned,
     pinEdge: () => actions.pinEdge(tabCount, item.isPinned, isBotChat),
     worktreeId,

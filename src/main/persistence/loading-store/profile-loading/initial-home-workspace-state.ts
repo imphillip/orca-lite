@@ -9,6 +9,14 @@ import { mergeWorktreeMetaForWrite } from '../worktree-metadata/worktree-meta-wr
 
 export function createInitialHomeWorkspaceState(state: PersistedState, repo: Repo): PersistedState {
   const initial = createInitialFolderWorkspaceState(state, repo)
+  initial.settings = { ...state.settings, agentDefaultSurface: 'chat' }
+  initial.onboarding = {
+    ...state.onboarding,
+    closedAt: Date.now(),
+    outcome: 'dismissed',
+    checklist: { ...state.onboarding.checklist, dismissed: true }
+  }
+  initial.ui = { ...state.ui, setupGuideSidebarDismissed: true }
   const worktreeId = getRepoMainWorktreeId(repo)
   initial.worktreeMetaByIdentity = { ...state.worktreeMetaByIdentity }
   initial.worktreeIdentityAliases = { ...state.worktreeIdentityAliases }

@@ -77,6 +77,7 @@ vi.mock('../codex/app-server/codex-app-server-session', () => ({
 import { ClaudeAccountService } from '../claude-accounts/service'
 import { HostAccountSignInFlows } from '../runtime/agent-session/environment/host-account-sign-in-flows'
 import { CodexAccountService } from '../codex-accounts/service'
+import { CodexConfigMirror } from '../codex-accounts/managed-homes/codex-config-mirror'
 import {
   antigravitySignInReleased,
   cancelAntigravityChatSignIn,
@@ -426,6 +427,8 @@ describe('account_sign_in_result telemetry', () => {
   })
 
   it('drives CodexAccountService copy-link OAuth denial as refused', async () => {
+    // The host's provider configuration can reject OAuth before the callback runs.
+    vi.spyOn(CodexConfigMirror.prototype, 'readForManagedHome').mockResolvedValue(null)
     const store = makeStore(true)
     appRoot.dir = makeRoot()
     copyCompletion.success = false

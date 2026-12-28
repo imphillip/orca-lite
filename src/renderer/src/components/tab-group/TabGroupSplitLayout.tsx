@@ -1,4 +1,6 @@
 import type { TabGroupLayoutNode } from '../../../../shared/workspace-layout/tab-groups/tab-types'
+import { useAppStoreKey } from '@/store/use-app-store-keys'
+import { collectTabGroupLayoutGroupIds } from '#shared/workspace-layout/tab-groups/tab-group-moves'
 import { TabGroupSplitNodeTree } from './TabGroupSplitNodeTree'
 import { WorkspaceTabDragLayer } from './WorkspaceTabDragLayer'
 import { BotHomeChat } from '../bots/home-chat/BotHomeChat'
@@ -17,6 +19,15 @@ export default function TabGroupSplitLayout({
   focusedGroupId?: string
   isWorktreeActive: boolean
 }): React.JSX.Element {
+  const singleView = useAppStoreKey(
+    'settings',
+    (settings) => settings?.classicWorkspaceLayout !== true
+  )
+  const groupIds =
+    singleView && layout.type === 'split' ? collectTabGroupLayoutGroupIds(layout) : null
+  const selectedGroupId =
+    groupIds &&
+    (focusedGroupId && groupIds.has(focusedGroupId) ? focusedGroupId : Array.from(groupIds)[0])
   const isTeammateWorkspace = isPersonWorkspaceKey(worktreeId)
   const showTeammateBanner = isTeammateWorkspace && isWorktreeActive
   return (
@@ -35,9 +46,9 @@ export default function TabGroupSplitLayout({
             className="flex flex-1 min-w-0 min-h-0 overflow-hidden"
           >
             <TabGroupSplitNodeTree
-              layout={layout}
+              layout={selectedGroupId ? { type: 'leaf', groupId: selectedGroupId } : layout}
               worktreeId={worktreeId}
-              focusedGroupId={focusedGroupId}
+              focusedGroupId={selectedGroupId ?? focusedGroupId}
               isWorktreeActive={isWorktreeActive}
               isTabDragActive={isTabDragActive}
               hoveredTabInsertion={hoveredTabInsertion}

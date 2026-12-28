@@ -136,18 +136,20 @@ export function ensureSimulatorTab(
   }
 
   const label = SIMULATOR_DEFAULT_TAB_LABEL
+  const classic = store.settings?.classicWorkspaceLayout === true
   const reusableRightGroupId =
-    options?.placement === 'rightSplit' && shouldSurface
+    classic && options?.placement === 'rightSplit' && shouldSurface
       ? findReusableRightSplitGroupId(store.layoutByWorktree[worktreeId], sourceGroupId)
       : null
   // Paired-server frame groups belong to another host; use the group beside which this desktop would split.
   const serverEnvironmentId = frameDrawnServerEnvironmentId(store, worktreeId)
-  const splitDirection = serverEnvironmentId
-    ? undefined
-    : (options?.split ??
-      (options?.placement === 'rightSplit' && shouldSurface && !reusableRightGroupId
-        ? 'right'
-        : undefined))
+  const splitDirection =
+    !classic || serverEnvironmentId
+      ? undefined
+      : (options?.split ??
+        (options?.placement === 'rightSplit' && shouldSurface && !reusableRightGroupId
+          ? 'right'
+          : undefined))
   const groupId = reusableRightGroupId ?? sourceGroupId
   const drawHere = (tabId?: string): string | null => {
     // Create directly in the split group; create-then-move can persist an intermediate state during HMR.

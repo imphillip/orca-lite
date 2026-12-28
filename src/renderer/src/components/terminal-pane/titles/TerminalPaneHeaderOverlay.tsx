@@ -129,6 +129,7 @@ export default function TerminalPaneHeaderOverlay({
   onRenameBlur
 }: TerminalPaneHeaderOverlayProps): React.JSX.Element {
   const t = useTranslate()
+  const classicLayout = useAppStoreKey('settings', (s) => s?.classicWorkspaceLayout === true)
   const recentImagesEnabled =
     useAppStoreKey('settings', (s) => s?.terminalDroppedImagesPreview) !== false
   const tabSources = usePaneHeaderTabSources(tabId, worktreeId)
@@ -313,7 +314,7 @@ export default function TerminalPaneHeaderOverlay({
                     paneKey={makePaneKey(tabId, pane.leafId)}
                   />
                 ) : null}
-                {showSplitButton ? (
+                {showSplitButton && classicLayout ? (
                   <TerminalPaneSplitButton
                     isActivePane={isActivePane}
                     side={overlayRect.splitSide}

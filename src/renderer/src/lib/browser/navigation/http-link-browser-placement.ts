@@ -22,7 +22,10 @@ export type HttpLinkBrowserTabState = Partial<
     readonly (Pick<Tab, 'id'> & Partial<Pick<Tab, 'contentType' | 'groupId' | 'lastFocusedAt'>>)[]
   >
   settings?: Partial<
-    Pick<GlobalSettings, 'openLinksInAppInBackground' | 'openLinksInAppPlacement'>
+    Pick<
+      GlobalSettings,
+      'openLinksInAppInBackground' | 'openLinksInAppPlacement' | 'classicWorkspaceLayout'
+    >
   > | null
   createBrowserTab: (
     worktreeId: string,
@@ -41,7 +44,8 @@ export function resolveHttpLinkBrowserPlacement(
   state: Omit<HttpLinkBrowserTabState, 'createBrowserTab'>,
   worktreeId: string
 ): HttpLinkBrowserPlacement | null {
-  const inSourceGroup = opensLinksAsTab(state.settings)
+  const inSourceGroup =
+    state.settings?.classicWorkspaceLayout !== true || opensLinksAsTab(state.settings)
   const visibleBrowser = inSourceGroup ? undefined : findVisibleBrowserLinkTarget(state, worktreeId)
   if (visibleBrowser) {
     return visibleBrowser

@@ -24,6 +24,20 @@ export function signMacApp(options, { sign, retry }) {
 
 export default async function sign(options) {
   const { sign: signApplication } = await import('@electron/osx-sign')
+  if (process.env.ORCA_LITE_TEST_SIGNING === '1') {
+    return signApplication({
+      ...options,
+      identity: process.env.CSC_NAME,
+      keychain: process.env.CSC_KEYCHAIN,
+      identityValidation: false,
+      batchCodesignCalls: true,
+      // osx-sign uses optionsForFile in preference to top-level timestamp settings.
+      optionsForFile: (filePath, context) => ({
+        ...options.optionsForFile?.(filePath, context),
+        timestamp: 'none'
+      })
+    })
+  }
   const builderRequire = createRequire(createRequire(import.meta.url).resolve('electron-builder'))
   const require = createRequire(builderRequire.resolve('app-builder-lib'))
   const { retry } = require('builder-util')

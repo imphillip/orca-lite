@@ -194,6 +194,7 @@ export type UISliceContextual = {
   dismissStatusBarCompactChangeNotice: () => void
   /** Onboarding closed 2+ launches and 24h ago; later nudges wait for it. Read-only, decided by main at launch. */
   onboardingSettled: boolean
+  initialHomeChatWorkspaceId: string | null
   usageEmptyStateDismissed: boolean
   dismissUsageEmptyState: () => void
   codexTerminalServerIsolationNoticeSeen: boolean

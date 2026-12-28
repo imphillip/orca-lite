@@ -23,7 +23,8 @@ if (process.platform !== 'darwin') {
   process.exit(0)
 }
 
-if (process.env.ORCA_REUSE_MACOS_NATIVE_HELPERS === '1') {
+const macSingleArch = process.argv.includes('--single-arch')
+if (!macSingleArch && process.env.ORCA_REUSE_MACOS_NATIVE_HELPERS === '1') {
   const repoRoot = path.resolve(import.meta.dirname, '../../../..')
   const cachedOutputs = [
     'native/computer-use-macos/.build/release/orca-computer-use-macos',
@@ -63,17 +64,19 @@ for (const target of [process.stdout, process.stderr]) {
   })
 }
 
-const exitCodes = await Promise.all(
-  [
-    'build:computer-macos',
-    'build:keyboard-layout-macos',
-    'build:notification-status-macos',
-    'build:process-footprint-macos',
-    'build:menu-bar-macos',
-    'build:socket-owner-macos',
-    'build:worktree-cow-clone'
-  ].map((scriptName) => runPnpmScript(scriptName))
-)
+const macHelperArgs = macSingleArch ? ['--single-arch'] : []
+const macHelperScripts = [
+  'build:computer-macos',
+  'build:keyboard-layout-macos',
+  'build:notification-status-macos',
+  'build:process-footprint-macos',
+  'build:menu-bar-macos',
+  'build:socket-owner-macos'
+]
+const exitCodes = await Promise.all([
+  ...macHelperScripts.map((scriptName) => runPnpmScript(scriptName, macHelperArgs)),
+  runPnpmScript('build:worktree-cow-clone')
+])
 clearTimeout(forceTimer)
 for (const [signal, handler] of signalHandlers) {
   process.removeListener(signal, handler)
@@ -126,13 +129,13 @@ function terminateAll(signal) {
   }
 }
 
-function runPnpmScript(scriptName) {
+function runPnpmScript(scriptName, args = []) {
   if (stopping) {
     return Promise.resolve(1)
   }
   const label = scriptName.replace(/^build:|-macos$/g, '')
   const { command, prefixArgs, shell } = resolvePnpmCliInvocation()
-  const child = spawn(command, [...prefixArgs, 'run', scriptName], {
+  const child = spawn(command, [...prefixArgs, 'run', scriptName, ...args], {
     detached: true,
     shell,
     stdio: ['ignore', 'pipe', 'pipe']

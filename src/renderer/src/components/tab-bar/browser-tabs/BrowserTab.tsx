@@ -50,6 +50,10 @@ export default function BrowserTab({
   onActivate,
   onClose,
   onCloseOthers,
+  hasTabsToLeft,
+  hasTabsToRight,
+  onCloseToLeft,
+  onCloseToRight,
   onDuplicate,
   onTogglePin,
   dragData,
@@ -270,6 +274,10 @@ export default function BrowserTab({
             onTogglePin={onTogglePin}
             onClose={onClose}
             onCloseOthers={onCloseOthers}
+            hasTabsToLeft={hasTabsToLeft}
+            hasTabsToRight={hasTabsToRight}
+            onCloseToLeft={onCloseToLeft}
+            onCloseToRight={onCloseToRight}
             onOpenExternally={(url) => void window.api.shell.openUrl(url)}
           />
         </React.Suspense>

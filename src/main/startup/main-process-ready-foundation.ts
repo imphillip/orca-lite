@@ -229,13 +229,17 @@ export async function initializeReadyFoundation(): Promise<void> {
       startWslHostsPolicyLiveUpdates()
     }
   })
-  // Wait for profile-sidecar location, then defer potentially blocking OS-keyring probes past first paint (STA-5765).
-  scheduleSecretProtectionGapReport({
-    dataFile: profile.dataFile,
-    force: process.env.ORCA_ALWAYS_REPORT_SECRET_PROTECTION === '1',
-    deferUntilFirstWindow: !state.isServeMode,
-    skipInDevelopment: !app.isPackaged
-  })
+  // On macOS even a diagnostic availability check can prompt for Keychain access.
+  // Let actual credential use trigger access unless the user opted into diagnostics.
+  const forceProtectionReport = process.env.ORCA_ALWAYS_REPORT_SECRET_PROTECTION === '1'
+  if (process.platform !== 'darwin' || state.isServeMode || forceProtectionReport) {
+    scheduleSecretProtectionGapReport({
+      dataFile: profile.dataFile,
+      force: forceProtectionReport,
+      deferUntilFirstWindow: !state.isServeMode,
+      skipInDevelopment: !app.isPackaged
+    })
+  }
   // Bind the profile host-key sidecar before connects or accepted trust records silently vanish each launch.
   initSshHostKeyStoreFile(profile.dataFile)
   initOrcadHeldFenceTokenFile(profile.dataFile)

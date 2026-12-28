@@ -119,7 +119,7 @@ jobs:
           gh release download "$TAG" --repo "$GITHUB_REPOSITORY" --pattern "$ZIP" --dir .build
           ditto -x -k ".build/$ZIP" .build/release
           codesign --verify --deep --strict \
-            -R "=identifier \"com.stablyai.orca\" and anchor apple generic and certificate leaf[subject.OU] = \"$TEAM_ID\" and notarized" \
+            -R "=identifier \"ai.aclaw.orca-lite\" and anchor apple generic and certificate leaf[subject.OU] = \"$TEAM_ID\" and notarized" \
             .build/release/Orca.app
       - name: Import the signing certificate
         env:

@@ -1,6 +1,12 @@
-import React from 'react'
+import React, { useState } from 'react'
+import { ChevronRight, LoaderCircle } from 'lucide-react'
+import { useAppStoreEntry, useAppStoreKey } from '@/store/use-app-store-keys'
+import { useTranslate } from '@/i18n/use-translate'
+import { useTabGroupWorkspaceModel } from '../../../tab-group/workspace-model/useTabGroupWorkspaceModel'
+import { TabGroupTabs } from '../../../tab-group/panel/TabGroupHeaderStrip'
+import { WorkspaceTabDragLayer } from '../../../tab-group/WorkspaceTabDragLayer'
+import { TabWindowStripChips } from '../../../tab-group/panel/TabWindowStripChips'
 import { BOT_ROW_END_CLASS_NAME } from '@/components/bots/sidebar/rows/BotRowText'
-import { LoaderCircle } from 'lucide-react'
 
 import { cn } from '@/lib/class-names'
 import { WINDOW_MARKER_ROW_SURFACE_CLASS_NAME } from '@/components/window-ownership/WindowMarkerBadge'
@@ -80,6 +86,11 @@ export function WorktreeCardSurface({ card }: { card: WorktreeCardController }):
     windowMarkerOwnerKey
   } = card
   const isWindowMarker = Boolean(windowMarkerOwnerKey || windowMarkerLabel)
+  const t = useTranslate()
+  const { sidebarTabs, showTabs, setExpanded, createTarget, setCreateTarget } = useWorkspaceTabs(
+    card,
+    isWindowMarker
+  )
   const isSleeping = useIsSleepingWorktree(worktree.id) && !isWindowMarker
   const { newCardStyleV2 } = card
   const geometryFor = (statusLane: boolean) =>
@@ -190,7 +201,32 @@ export function WorktreeCardSurface({ card }: { card: WorktreeCardController }):
           newCardStyle && !card.compactLine && isSleeping && !isDeleting ? '' : undefined
         }
       >
-        {parentCardContent}
+        {sidebarTabs ? (
+          <div className="flex min-w-0 items-start gap-1">
+            <button
+              type="button"
+              className="flex size-5 shrink-0 items-center justify-center rounded-md hover:bg-worktree-sidebar-accent"
+              aria-label={t('lite.toggleTabs', 'Workspace tabs')}
+              aria-expanded={showTabs}
+              onPointerDown={(event) => event.stopPropagation()}
+              onClick={(event) => {
+                event.stopPropagation()
+                setExpanded(!showTabs)
+              }}
+            >
+              <ChevronRight className={cn('size-3.5', showTabs && 'rotate-90')} />
+            </button>
+            <div className="min-w-0 flex-1">{parentCardContent}</div>
+            <div
+              ref={setCreateTarget}
+              className="shrink-0"
+              onPointerDown={(event) => event.stopPropagation()}
+              onClick={(event) => event.stopPropagation()}
+            />
+          </div>
+        ) : (
+          parentCardContent
+        )}
       </div>
     </div>
   )
@@ -218,6 +254,14 @@ export function WorktreeCardSurface({ card }: { card: WorktreeCardController }):
   return (
     <>
       {cardTrigger}
+      {sidebarTabs && (
+        <WorkspaceTabs
+          worktreeId={worktree.id}
+          active={isActiveSurface}
+          expanded={showTabs}
+          createTarget={createTarget}
+        />
+      )}
       {lineageChildren ? (
         <div
           className={cn('relative space-y-1', newCardStyle ? 'mt-1.5' : 'mt-3')}
@@ -232,4 +276,67 @@ export function WorktreeCardSurface({ card }: { card: WorktreeCardController }):
       ) : null}
     </>
   )
+}
+
+function useWorkspaceTabs(card: WorktreeCardController, isWindowMarker: boolean) {
+  const [createTarget, setCreateTarget] = useState<HTMLDivElement | null>(null)
+  const [expanded, setExpanded] = useState<boolean>()
+  const sidebarTabs =
+    useAppStoreKey('settings', (settings) => settings?.classicWorkspaceLayout !== true) &&
+    !isWindowMarker &&
+    !card.affiliateListMode &&
+    !card.compactLine &&
+    !card.isDeleting
+  return {
+    sidebarTabs,
+    showTabs: expanded ?? card.isActiveSurface,
+    setExpanded,
+    createTarget,
+    setCreateTarget
+  }
+}
+
+function WorkspaceTabs({
+  worktreeId,
+  active,
+  expanded,
+  createTarget
+}: {
+  worktreeId: string
+  active: boolean
+  expanded: boolean
+  createTarget: HTMLElement | null
+}) {
+  const groups = useAppStoreEntry('groupsByWorktree', worktreeId)
+  const focused = useAppStoreEntry('activeGroupIdByWorktree', worktreeId)
+  const groupId = groups?.find((group) => group.id === focused)?.id ?? groups?.[0]?.id ?? worktreeId
+  const visible = expanded ? groups : undefined
+  return (
+    <WorkspaceTabDragLayer worktreeId={worktreeId} enabled={expanded}>
+      {({ setDragRootNode, hoveredTabInsertion }) => (
+        <div ref={setDragRootNode} className="ml-5 min-w-0" data-workspace-navigation={worktreeId}>
+          {(visible?.length ? visible.map((group) => group.id) : [groupId]).map((id) => (
+            <div key={id} data-unfocused-split-group={active && groupId === id ? undefined : ''}>
+              <SidebarGroup
+                worktreeId={worktreeId}
+                groupId={id}
+                mode="sidebar"
+                isFocused={active && groupId === id}
+                hasSplitGroups={false}
+                hoveredTabInsertion={hoveredTabInsertion}
+                createTarget={id === groupId ? createTarget : null}
+                expanded={expanded}
+              />
+              {expanded && <TabWindowStripChips worktreeId={worktreeId} groupId={id} />}
+            </div>
+          ))}
+        </div>
+      )}
+    </WorkspaceTabDragLayer>
+  )
+}
+
+function SidebarGroup(props: Omit<React.ComponentProps<typeof TabGroupTabs>, 'model'>) {
+  const model = useTabGroupWorkspaceModel({ groupId: props.groupId, worktreeId: props.worktreeId })
+  return <TabGroupTabs {...props} model={model} />
 }

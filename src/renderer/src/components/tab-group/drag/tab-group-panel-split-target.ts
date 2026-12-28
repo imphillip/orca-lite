@@ -251,6 +251,9 @@ export function resolveActivePaneColumnSplitTarget({
   }
 
   const overData = event.over?.data.current
+  if (activeData.vertical) {
+    return null
+  }
   const panelHit = findTabGroupPanelUnderPointer(worktreeId, rawPointer, { geometry })
   const pointer = panelHit ? clampToPanel(rawPointer, panelHit.panelRect) : rawPointer
 

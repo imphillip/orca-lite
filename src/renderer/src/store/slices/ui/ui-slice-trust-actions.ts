@@ -103,6 +103,7 @@ export function createUiTrustActions(set: AppStoreSet, get: AppStoreGet): Partia
       }),
     // Why default false: no later nudge may show before hydration reads the persisted flag.
     onboardingSettled: false,
+    initialHomeChatWorkspaceId: null,
     usageEmptyStateDismissed: false,
     dismissUsageEmptyState: () =>
       set((s) => {

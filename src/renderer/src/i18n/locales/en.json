@@ -1,4 +1,12 @@
 {
+  "lite": {
+    "classicWorkspaceLayout": "Classic workspace layout",
+    "classicWorkspaceLayoutDescription": "Show tabs above the workspace and restore split panes.",
+    "toggleTabs": "Workspace tabs",
+    "tabActions": "Tab actions",
+    "closeAbove": "Close tabs above",
+    "closeBelow": "Close tabs below"
+  },
   "queueBatch": {
     "changed": "The queue changed. Check the latest messages and try again.",
     "stopping": "Wait for the agent to stop before sending the queue.",

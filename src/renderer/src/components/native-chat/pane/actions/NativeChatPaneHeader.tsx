@@ -41,6 +41,7 @@ export function NativeChatPaneHeader({
   colorScheme: React.CSSProperties['colorScheme']
 }): React.JSX.Element {
   const t = useTranslate()
+  const classicLayout = useAppStoreKey('settings', (s) => s?.classicWorkspaceLayout === true)
   const actions = useStructuredChatPaneActions(tabId, worktreeId, groupId)
   const tabHostId = useAppStoreEntry(
     'unifiedTabsByWorktree',
@@ -101,11 +102,13 @@ export function NativeChatPaneHeader({
             nativeChat={nativeChat}
           />
         ) : null}
-        <NativeChatPaneSplitButton
-          focused={focused}
-          onSplitRight={actions.onSplitRight}
-          onSplitDown={actions.onSplitDown}
-        />
+        {classicLayout && (
+          <NativeChatPaneSplitButton
+            focused={focused}
+            onSplitRight={actions.onSplitRight}
+            onSplitDown={actions.onSplitDown}
+          />
+        )}
         <NativeChatSettingsButton />
       </div>
     </div>

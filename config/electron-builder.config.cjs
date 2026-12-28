@@ -196,8 +196,12 @@ const extraMetadata = buildElectronBuilderExtraMetadata({
   windowsSigningProvider: process.env.ORCA_WINDOWS_SIGNING_PROVIDER
 })
 // Separate dev-channel repos: 24 hourly tags/day would evict stable/RC from the ten-entry release feed; isolate adhoc from hourly subscribers too.
-const devChannelRepo = isHourlyChannel ? 'orca-hourly' : isAdhocChannel ? 'orca-adhoc' : null
-const appId = 'com.stablyai.orca'
+const devChannelRepo = isHourlyChannel
+  ? 'orca-lite-hourly'
+  : isAdhocChannel
+    ? 'orca-lite-adhoc'
+    : null
+const appId = 'ai.aclaw.orca-lite'
 const featureWallResources = {
   from: 'resources/onboarding/feature-wall',
   to: 'onboarding/feature-wall'
@@ -375,6 +379,8 @@ module.exports = {
     buildResources: 'resources/build'
   },
   files: [
+    // Versioned test releases share dist, including earlier signed apps and archives.
+    '!dist{,/**/*}',
     '!**/.vscode/*',
     // Repo inputs already bundled/copied through extraResources would bloat app.asar.
     '!src{,/**/*}',
@@ -1034,7 +1040,7 @@ module.exports = {
     icon: 'resources/build/icon.icns',
     entitlements: 'resources/build/entitlements.mac.plist',
     entitlementsInherit: 'resources/build/entitlements.mac.plist',
-    ...(isMacRelease
+    ...(isMacRelease || process.env.ORCA_LITE_TEST_SIGNING === '1'
       ? { sign: resolve(__dirname, './scripts/desktop-distribution/macos/sign-mac-app.mjs') }
       : {}),
     signIgnore: [
@@ -1244,8 +1250,8 @@ module.exports = {
   npmRebuild: true,
   publish: {
     provider: 'github',
-    owner: 'stablyai',
-    repo: devChannelRepo ?? 'orca',
+    owner: 'imphillip',
+    repo: devChannelRepo ?? 'orca-lite',
     // Keep main-repo releases draft until release-cut verifies all assets; early --publish always would expose missing Windows installers.
     releaseType: devChannelRepo ? 'prerelease' : 'draft',
     ...getWindowsUpdateChannelPublishOptions()
@@ -1377,6 +1383,9 @@ async function signMacStandaloneHelper(helperPath, helperName, packager, entitle
   }
   // Why: nested executables must be signed before the outer app bundle is sealed.
   const args = ['--force', '--sign', identity]
+  if (process.env.ORCA_LITE_TEST_SIGNING === '1') {
+    args.push('--keychain', process.env.CSC_KEYCHAIN, '--timestamp=none')
+  }
   if (isMacRelease) {
     args.push('--options', 'runtime', '--timestamp')
   }
@@ -1393,6 +1402,9 @@ async function signMacStandaloneHelper(helperPath, helperName, packager, entitle
 
 function codesignArgs(identity, targetPath) {
   const args = ['--force', '--deep', '--sign', identity]
+  if (process.env.ORCA_LITE_TEST_SIGNING === '1') {
+    args.push('--keychain', process.env.CSC_KEYCHAIN, '--timestamp=none')
+  }
   if (isMacRelease) {
     args.push(
       '--options',

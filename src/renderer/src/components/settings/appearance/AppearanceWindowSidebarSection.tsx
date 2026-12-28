@@ -66,6 +66,17 @@ export function AppearanceWindowSidebarSection({
 
   return (
     <>
+      <SettingsSwitchRow
+        label={t('lite.classicWorkspaceLayout', 'Classic workspace layout')}
+        description={t(
+          'lite.classicWorkspaceLayoutDescription',
+          'Show tabs above the workspace and restore split panes.'
+        )}
+        checked={settings.classicWorkspaceLayout === true}
+        onChange={() =>
+          updateSettings({ classicWorkspaceLayout: !settings.classicWorkspaceLayout })
+        }
+      />
       {tilingWindowModeEntry && (
         <SearchableSetting
           {...tilingWindowModeEntry}

@@ -1,6 +1,7 @@
 import { execFileSync } from 'node:child_process'
 import { existsSync, lstatSync, readFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
+import semver from 'semver'
 
 export function createLocalBuildVersion(baseVersion, timestamp, commit) {
   if (!/^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?$/.test(baseVersion)) {
@@ -17,14 +18,26 @@ export function createLocalBuildVersion(baseVersion, timestamp, commit) {
   return baseVersion.includes('-') ? `${baseVersion}.${suffix}` : `${baseVersion}-${suffix}`
 }
 
-export function getLocalBuildIdentity() {
+export function getLocalBuildIdentity(installedVersion) {
   const packageJson = JSON.parse(readFileSync(resolve('package.json'), 'utf8'))
+  let baseVersion = packageJson.version
+  if (installedVersion) {
+    const installed = new semver.SemVer(installedVersion)
+    // Repeated local installs share the next release number until a stable version is installed.
+    const next =
+      installed.prerelease[0] === 'local'
+        ? installed.version.split('-')[0]
+        : semver.inc(installed, 'patch')
+    if (semver.gt(next, baseVersion)) {
+      baseVersion = next
+    }
+  }
   const commit = execFileSync('git', ['rev-parse', '--short=12', 'HEAD'], {
     encoding: 'utf8'
   }).trim()
   return {
     commit,
-    version: createLocalBuildVersion(packageJson.version, Date.now(), commit)
+    version: createLocalBuildVersion(baseVersion, Date.now(), commit)
   }
 }
 
@@ -62,7 +75,7 @@ export function buildMacLocalElectronBuilderArgs({
 }
 
 if (process.argv[1] && resolve(process.argv[1]) === resolve(import.meta.filename)) {
-  const identity = getLocalBuildIdentity()
+  const identity = getLocalBuildIdentity(process.env.ORCA_LITE_INSTALLED_VERSION)
   const version = process.env.ORCA_LOCAL_BUILD_VERSION?.trim() || identity.version
   console.log(`[build:mac] local update version ${version}`)
   execFileSync(

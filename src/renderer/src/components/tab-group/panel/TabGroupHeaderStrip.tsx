@@ -1,3 +1,5 @@
+import { useAppStore } from '@/store/index'
+import { activateAndRevealWorkspace } from '@/lib/workspace/activation/worktree-activation'
 import { useCallback } from 'react'
 import { useAppStoreKey } from '@/store/use-app-store-keys'
 import { CollapsedSidebarHeaderSpacer } from '@/app-shell/chrome/CollapsedSidebarHeaderSpacer'
@@ -59,28 +61,11 @@ export function TabGroupHeaderStrip({
   const rightSidebarOpen = useAppStoreKey('rightSidebarOpen')
   const sidebarOpen = useAppStoreKey('sidebarOpen')
   const reserveRightTitlebarSpace = reserveClosedExplorerToggleSpace && !rightSidebarOpen
-  const model = useTabGroupWorkspaceModel({ groupId, worktreeId })
-  const {
-    activeTab,
-    agentSessionItems,
-    browserItems,
-    commands,
-    editorItems,
-    tabBarOrder,
-    terminalTabs
-  } = model
-  // Why: one strip owns the worktree's client-hosted rows, or every split repeats them.
-  const ownsClientHostedRows = useAppStoreKey(
-    'groupsByWorktree',
-    (groupsByWorktree) =>
-      resolveClientHostedBrowserRowStripGroupId(groupsByWorktree[worktreeId] ?? EMPTY_GROUPS) ===
-      groupId
+  const sidebarTabs = useAppStoreKey(
+    'settings',
+    (settings) => settings?.classicWorkspaceLayout !== true
   )
-  const worktreeClientHostedRows = useClientHostedBrowserRows(worktreeId)
-  const clientHostedRows = ownsClientHostedRows
-    ? worktreeClientHostedRows
-    : EMPTY_CLIENT_HOSTED_ROWS
-
+  const model = useTabGroupWorkspaceModel({ groupId, worktreeId })
   const holdTabStripPointerGesture = useCallback((event: React.PointerEvent<HTMLDivElement>) => {
     const targetWindow = event.currentTarget.ownerDocument.defaultView
     if (!targetWindow) {
@@ -111,113 +96,17 @@ export function TabGroupHeaderStrip({
         {/* Why: the tab-strip container excludes reserved spacers, so width rules see only shared room. */}
         <div className="@container/tab-strip group/tab-strip-row flex h-pill min-w-0 flex-1 items-stretch self-center overflow-hidden">
           <div className="min-w-0 flex-1 h-full overflow-hidden">
-            <TabBar
-              tabs={terminalTabs}
-              activeTabId={
-                activeTab?.contentType === 'terminal'
-                  ? activeTab.entityId
-                  : activeTab && toVisibleTabType(activeTab.contentType) === 'agent-session'
-                    ? activeTab.id
-                    : null
-              }
-              groupId={groupId}
-              isFocused={hasSplitGroups && isFocused}
-              onCloseSplitPane={hasSplitGroups ? commands.closeGroup : undefined}
+            <TabGroupTabs
               worktreeId={worktreeId}
-              expandedPaneByTabId={model.expandedPaneByTabId}
-              onActivate={commands.activateTerminal}
-              onClose={(terminalId) => {
-                const item = resolveGroupTabFromVisibleId(model.groupTabs, terminalId)
-                if (
-                  item?.contentType === 'terminal' ||
-                  item?.contentType === 'agent-session' ||
-                  item?.contentType === 'room'
-                ) {
-                  commands.closeItem(item.id)
-                  return
-                }
-                closeTerminalTab(terminalId, { reason: 'user' })
-              }}
-              onCloseOthers={(visibleId) => {
-                const item = resolveGroupTabFromVisibleId(model.groupTabs, visibleId)
-                if (item) {
-                  commands.closeOthers(item.id)
-                }
-              }}
-              onCloseToRight={(visibleId) => {
-                const item = resolveGroupTabFromVisibleId(model.groupTabs, visibleId)
-                if (item) {
-                  commands.closeToRight(item.id)
-                }
-              }}
-              onCloseToLeft={(visibleId) => {
-                const item = resolveGroupTabFromVisibleId(model.groupTabs, visibleId)
-                if (item) {
-                  commands.closeToLeft(item.id)
-                }
-              }}
-              onNewTerminalTab={commands.newTerminalTab}
-              onNewTerminalWithShell={commands.newTerminalWithShell}
-              onNewBrowserTab={commands.newBrowserTab}
-              onNewSimulatorTab={commands.newSimulatorTab}
-              onOpenEntry={commands.openEntry}
-              onNewFileTab={commands.newFileTab}
-              onSetCustomTitle={commands.setTabCustomTitle}
-              onSetTabColor={commands.setTabColor}
-              onTogglePaneExpand={commands.toggleTerminalPaneExpand}
-              editorFiles={editorItems}
-              browserTabs={browserItems}
-              clientHostedBrowserRows={clientHostedRows}
-              groupActiveTabId={activeTab?.id ?? null}
-              agentSessionTabs={agentSessionItems}
-              activeFileId={
-                activeTab && toVisibleTabType(activeTab.contentType) !== 'editor'
-                  ? null
-                  : activeTab?.id
-              }
-              activeBrowserTabId={activeTab?.contentType === 'browser' ? activeTab.entityId : null}
-              activeSimulatorTabId={activeTab?.contentType === 'simulator' ? activeTab.id : null}
-              activeTabType={activeTab ? toVisibleTabType(activeTab.contentType) : 'editor'}
-              onActivateFile={commands.activateEditor}
-              onCloseFile={commands.closeItem}
-              onActivateBrowserTab={commands.activateBrowser}
-              onActivateAgentSession={commands.activateAgentSession}
-              onCloseBrowserTab={(browserTabId) => {
-                const item = model.groupTabs.find(
-                  (candidate) =>
-                    candidate.entityId === browserTabId && candidate.contentType === 'browser'
-                )
-                if (item) {
-                  commands.closeItem(item.id)
-                }
-              }}
-              onDuplicateBrowserTab={commands.duplicateBrowserTab}
-              onCloseAllFiles={commands.closeAllEditorTabsInGroup}
-              onMakePreviewFilePermanent={(_fileId, tabId) => {
-                if (!tabId) {
-                  return
-                }
-                const item = model.groupTabs.find((candidate) => candidate.id === tabId)
-                if (!item) {
-                  return
-                }
-                commands.makePreviewFilePermanent(item.entityId, item.id)
-              }}
-              onPinFile={(_fileId, tabId) => {
-                if (!tabId) {
-                  return
-                }
-                const item = model.groupTabs.find((candidate) => candidate.id === tabId)
-                if (!item) {
-                  return
-                }
-                commands.pinFile(item.entityId, item.id)
-              }}
-              tabBarOrder={tabBarOrder}
+              groupId={groupId}
+              model={model}
+              mode={sidebarTabs ? 'title' : 'strip'}
+              isFocused={isFocused}
+              hasSplitGroups={hasSplitGroups}
               hoveredTabInsertion={hoveredTabInsertion}
             />
           </div>
-          <TabWindowStripChips worktreeId={worktreeId} groupId={groupId} />
+          {!sidebarTabs && <TabWindowStripChips worktreeId={worktreeId} groupId={groupId} />}
           {/* Why: preserve a window-drag handle in narrow strips without clipping controls. */}
           {reserveRightTitlebarSpace ? (
             <div className="workspace-tab-drag-handle w-10 min-w-0 @max-[203px]/tab-strip:hidden group-has-[[data-pinned-home-with-strip]]/tab-strip-row:@max-[243px]/tab-strip:hidden" />
@@ -227,7 +116,7 @@ export function TabGroupHeaderStrip({
             groupId={groupId}
             isFocused={isFocused}
             hasSplitGroups={hasSplitGroups}
-            onCloseGroup={commands.closeGroup}
+            onCloseGroup={model.commands.closeGroup}
           />
         </div>
         {/* Why: this no-drag spacer keeps right-sidebar or host window controls clickable. */}
@@ -246,5 +135,165 @@ export function TabGroupHeaderStrip({
       </div>
       {trailing}
     </div>
+  )
+}
+
+export function TabGroupTabs({
+  worktreeId,
+  groupId,
+  isFocused,
+  hasSplitGroups,
+  hoveredTabInsertion,
+  mode,
+  createTarget,
+  expanded = true,
+  model
+}: {
+  worktreeId: string
+  groupId: string
+  mode: 'strip' | 'title' | 'sidebar'
+  isFocused: boolean
+  hasSplitGroups: boolean
+  hoveredTabInsertion: HoveredTabInsertion | null
+  model: ReturnType<typeof useTabGroupWorkspaceModel>
+  createTarget?: HTMLElement | null
+  expanded?: boolean
+}) {
+  const {
+    activeTab,
+    agentSessionItems,
+    browserItems,
+    commands,
+    editorItems,
+    tabBarOrder,
+    terminalTabs
+  } = model
+  // Why: one strip owns the worktree's client-hosted rows, or every split repeats them.
+  const ownsClientHostedRows = useAppStoreKey(
+    'groupsByWorktree',
+    (groupsByWorktree) =>
+      resolveClientHostedBrowserRowStripGroupId(groupsByWorktree[worktreeId] ?? EMPTY_GROUPS) ===
+      groupId
+  )
+  const worktreeClientHostedRows = useClientHostedBrowserRows(worktreeId)
+  const clientHostedRows = ownsClientHostedRows
+    ? worktreeClientHostedRows
+    : EMPTY_CLIENT_HOSTED_ROWS
+
+  function activate(action: () => void) {
+    if (mode === 'sidebar' && useAppStore.getState().activeWorktreeId !== worktreeId) {
+      activateAndRevealWorkspace(worktreeId, { sidebarRevealBehavior: 'auto' })
+      if (useAppStore.getState().activeWorktreeId !== worktreeId) {
+        return
+      }
+    }
+    action()
+  }
+  return (
+    <TabBar
+      mode={mode}
+      createTarget={createTarget}
+      expanded={expanded}
+      tabs={terminalTabs}
+      activeTabId={
+        activeTab?.contentType === 'terminal'
+          ? activeTab.entityId
+          : activeTab && toVisibleTabType(activeTab.contentType) === 'agent-session'
+            ? activeTab.id
+            : null
+      }
+      groupId={groupId}
+      isFocused={isFocused}
+      onCloseSplitPane={mode === 'strip' && hasSplitGroups ? commands.closeGroup : undefined}
+      worktreeId={worktreeId}
+      expandedPaneByTabId={model.expandedPaneByTabId}
+      onActivate={(id) => activate(() => commands.activateTerminal(id))}
+      onClose={(terminalId) => {
+        const item = resolveGroupTabFromVisibleId(model.groupTabs, terminalId)
+        if (
+          item?.contentType === 'terminal' ||
+          item?.contentType === 'agent-session' ||
+          item?.contentType === 'room'
+        ) {
+          commands.closeItem(item.id)
+          return
+        }
+        closeTerminalTab(terminalId, { reason: 'user' })
+      }}
+      onCloseOthers={(visibleId) => {
+        const item = resolveGroupTabFromVisibleId(model.groupTabs, visibleId)
+        if (item) {
+          commands.closeOthers(item.id)
+        }
+      }}
+      onCloseToRight={(visibleId) => {
+        const item = resolveGroupTabFromVisibleId(model.groupTabs, visibleId)
+        if (item) {
+          commands.closeToRight(item.id)
+        }
+      }}
+      onCloseToLeft={(visibleId) => {
+        const item = resolveGroupTabFromVisibleId(model.groupTabs, visibleId)
+        if (item) {
+          commands.closeToLeft(item.id)
+        }
+      }}
+      onNewTerminalTab={commands.newTerminalTab}
+      onNewTerminalWithShell={commands.newTerminalWithShell}
+      onNewBrowserTab={commands.newBrowserTab}
+      onNewSimulatorTab={commands.newSimulatorTab}
+      onOpenEntry={commands.openEntry}
+      onNewFileTab={commands.newFileTab}
+      onSetCustomTitle={commands.setTabCustomTitle}
+      onSetTabColor={commands.setTabColor}
+      onTogglePaneExpand={commands.toggleTerminalPaneExpand}
+      editorFiles={editorItems}
+      browserTabs={browserItems}
+      clientHostedBrowserRows={clientHostedRows}
+      groupActiveTabId={activeTab?.id ?? null}
+      agentSessionTabs={agentSessionItems}
+      activeFileId={
+        activeTab && toVisibleTabType(activeTab.contentType) !== 'editor' ? null : activeTab?.id
+      }
+      activeBrowserTabId={activeTab?.contentType === 'browser' ? activeTab.entityId : null}
+      activeSimulatorTabId={activeTab?.contentType === 'simulator' ? activeTab.id : null}
+      activeTabType={activeTab ? toVisibleTabType(activeTab.contentType) : 'editor'}
+      onActivateFile={(id) => activate(() => commands.activateEditor(id))}
+      onCloseFile={commands.closeItem}
+      onActivateBrowserTab={(id) => activate(() => commands.activateBrowser(id))}
+      onActivateAgentSession={(id) => activate(() => commands.activateAgentSession(id))}
+      onCloseBrowserTab={(browserTabId) => {
+        const item = model.groupTabs.find(
+          (candidate) => candidate.entityId === browserTabId && candidate.contentType === 'browser'
+        )
+        if (item) {
+          commands.closeItem(item.id)
+        }
+      }}
+      onDuplicateBrowserTab={commands.duplicateBrowserTab}
+      onCloseAllFiles={commands.closeAllEditorTabsInGroup}
+      onMakePreviewFilePermanent={(_fileId, tabId) => {
+        if (!tabId) {
+          return
+        }
+        const item = model.groupTabs.find((candidate) => candidate.id === tabId)
+        if (!item) {
+          return
+        }
+        commands.makePreviewFilePermanent(item.entityId, item.id)
+      }}
+      onPinFile={(_fileId, tabId) => {
+        if (!tabId) {
+          return
+        }
+        const item = model.groupTabs.find((candidate) => candidate.id === tabId)
+        if (!item) {
+          return
+        }
+        commands.pinFile(item.entityId, item.id)
+      }}
+      tabBarOrder={tabBarOrder}
+      hoveredTabInsertion={hoveredTabInsertion}
+    />
   )
 }

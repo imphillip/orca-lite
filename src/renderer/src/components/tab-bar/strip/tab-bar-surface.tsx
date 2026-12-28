@@ -1,5 +1,8 @@
 import React from 'react'
-import { ChevronLeft, ChevronRight, Plus } from 'lucide-react'
+import { createPortal } from 'react-dom'
+import { activateAndRevealWorkspace } from '@/lib/workspace/activation/worktree-activation'
+import { useAppStore } from '@/store/index'
+import { ChevronDown, ChevronLeft, ChevronRight, Plus } from 'lucide-react'
 import { useLatchedOpen } from '@/app-shell/root-surfaces/use-latched-open'
 import { translate } from '@/i18n/i18n'
 import type { Translate } from '@/i18n/use-translate'
@@ -119,6 +122,126 @@ export function renderTabBarSurface(
       itemOffset
     })
 
+  const creationMenu = (
+    <DropdownMenu
+      open={newTabMenuOpen}
+      onOpenChange={(open) => {
+        if (
+          open &&
+          props.mode === 'sidebar' &&
+          useAppStore.getState().activeWorktreeId !== worktreeId
+        ) {
+          activateAndRevealWorkspace(worktreeId, { sidebarRevealBehavior: 'auto' })
+        }
+        setNewTabMenuOpen(open)
+      }}
+      // Why: modal would disable body pointer events, making the Mobile Emulator "Hide" re-enable toast unclickable.
+      modal={false}
+    >
+      <DropdownMenuTrigger asChild>
+        {/* Why: "+" hides whole rather than clip, so Tab never lands on it (rendered-tab-strip.ts). */}
+        <button
+          className={
+            props.mode === 'sidebar'
+              ? 'flex size-5 items-center justify-center rounded-md hover:bg-worktree-sidebar-accent text-worktree-sidebar-foreground'
+              : `my-auto flex h-pill w-pill shrink-0 items-center justify-center rounded-md text-muted-foreground hover:bg-pill-hover-bg hover:text-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring forced-colors:focus-visible:outline-solid! forced-colors:focus-visible:outline-2! forced-colors:focus-visible:outline-offset-1! forced-colors:focus-visible:outline-[Highlight]! ${
+                  !strip.stripHasTabs
+                    ? 'ml-tab-strip-inset'
+                    : tabStripOverflowState.hasOverflow
+                      ? 'ml-0.5'
+                      : ''
+                } ${newTabButtonHideClassName(strip)}`
+          }
+          style={{ WebkitAppRegion: 'no-drag' } as React.CSSProperties}
+          title={t('auto.components.tab.bar.TabBar.b1a132357f', 'New tab')}
+          aria-label={t('auto.components.tab.bar.TabBar.b1a132357f', 'New tab')}
+          data-contextual-tour-target="tab-create-menu"
+          onPointerEnter={() =>
+            warmTabBarNewTabMenu({
+              worktreeId: props.worktreeId,
+              showAgentLaunchItems: props.showAgentLaunchItems
+            })
+          }
+          onFocus={() =>
+            warmTabBarNewTabMenu({
+              worktreeId: props.worktreeId,
+              showAgentLaunchItems: props.showAgentLaunchItems
+            })
+          }
+        >
+          <Plus className="w-3.5 h-3.5" />
+        </button>
+      </DropdownMenuTrigger>
+      <TabBarNewTabMenuContentHost
+        props={props}
+        runtime={runtime}
+        createMenu={createMenu}
+        activeUnifiedTabId={itemProjection.activeUnifiedTabId}
+        activeClientHostedBrowserRowId={activeClientHostedBrowserRowId}
+        bot={bot}
+        sharedBot={sharedBot}
+        botGroup={botGroup}
+      />
+    </DropdownMenu>
+  )
+  if (props.mode === 'sidebar') {
+    return (
+      <>
+        {props.createTarget && createPortal(creationMenu, props.createTarget)}
+        {props.expanded && (
+          <div className="flex flex-col gap-px min-w-0" data-sidebar-tabs="">
+            {renderItems([{ kind: 'tabs', start: 0, end: orderedItems.length }], 0)}
+            {clientHostedBrowserRows.length > 0 && (
+              <ClientHostedBrowserTabRows
+                rows={clientHostedBrowserRows}
+                worktreeId={worktreeId}
+                groupId={resolvedGroupId}
+                groupActiveTabId={props.groupActiveTabId ?? null}
+              />
+            )}
+          </div>
+        )}
+      </>
+    )
+  }
+  if (props.mode === 'title') {
+    const index = orderedItems.findIndex((item) => item.id === activeVisibleTabId)
+    return (
+      <div
+        className="flex h-full items-center min-w-0 workspace-tab-drag-handle"
+        data-current-tab-title=""
+      >
+        {index !== -1 && (
+          <div className="flex min-w-0 items-center titlebar-no-drag">
+            <div className="min-w-0" data-current-tab="">
+              {renderItems([{ kind: 'tabs', start: index, end: index + 1 }], 0)}
+            </div>
+            <button
+              type="button"
+              className="size-6 shrink-0 flex items-center justify-center rounded-md hover:bg-muted"
+              aria-label={t('lite.tabActions', 'Tab actions')}
+              aria-haspopup="menu"
+              onClick={(event) => {
+                const tab = event.currentTarget.parentElement?.querySelector('[data-tab-id]')
+                const rect = event.currentTarget.getBoundingClientRect()
+                tab?.dispatchEvent(
+                  new MouseEvent('contextmenu', {
+                    bubbles: true,
+                    cancelable: true,
+                    clientX: rect.left,
+                    clientY: rect.bottom,
+                    button: 2
+                  })
+                )
+              }}
+            >
+              <ChevronDown className="size-4" />
+            </button>
+          </div>
+        )}
+      </div>
+    )
+  }
   return (
     <div ref={surfaceRef} className="flex items-stretch h-full overflow-hidden flex-1 min-w-0">
       {pinnedCount > 0 ? (
@@ -220,53 +343,7 @@ export function renderTabBarSurface(
           </TooltipContent>
         </Tooltip>
       ) : null}
-      <DropdownMenu
-        open={newTabMenuOpen}
-        onOpenChange={setNewTabMenuOpen}
-        // Why: modal would disable body pointer events, making the Mobile Emulator "Hide" re-enable toast unclickable.
-        modal={false}
-      >
-        <DropdownMenuTrigger asChild>
-          {/* Why: "+" hides whole rather than clip, so Tab never lands on it (rendered-tab-strip.ts). */}
-          <button
-            className={`my-auto flex h-pill w-pill shrink-0 items-center justify-center rounded-md text-muted-foreground hover:bg-pill-hover-bg hover:text-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring forced-colors:focus-visible:outline-solid! forced-colors:focus-visible:outline-2! forced-colors:focus-visible:outline-offset-1! forced-colors:focus-visible:outline-[Highlight]! ${
-              !strip.stripHasTabs
-                ? 'ml-tab-strip-inset'
-                : tabStripOverflowState.hasOverflow
-                  ? 'ml-0.5'
-                  : ''
-            } ${newTabButtonHideClassName(strip)}`}
-            style={{ WebkitAppRegion: 'no-drag' } as React.CSSProperties}
-            title={t('auto.components.tab.bar.TabBar.b1a132357f', 'New tab')}
-            aria-label={t('auto.components.tab.bar.TabBar.b1a132357f', 'New tab')}
-            data-contextual-tour-target="tab-create-menu"
-            onPointerEnter={() =>
-              warmTabBarNewTabMenu({
-                worktreeId: props.worktreeId,
-                showAgentLaunchItems: props.showAgentLaunchItems
-              })
-            }
-            onFocus={() =>
-              warmTabBarNewTabMenu({
-                worktreeId: props.worktreeId,
-                showAgentLaunchItems: props.showAgentLaunchItems
-              })
-            }
-          >
-            <Plus className="w-3.5 h-3.5" />
-          </button>
-        </DropdownMenuTrigger>
-        <TabBarNewTabMenuContentHost
-          props={props}
-          runtime={runtime}
-          createMenu={createMenu}
-          activeUnifiedTabId={itemProjection.activeUnifiedTabId}
-          activeClientHostedBrowserRowId={activeClientHostedBrowserRowId}
-          bot={bot}
-          sharedBot={sharedBot}
-          botGroup={botGroup}
-        />
-      </DropdownMenu>
+      {creationMenu}
     </div>
   )
 }

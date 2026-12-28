@@ -10,6 +10,12 @@ import { hasStructuredAgentLaunchInWorktree } from '@/lib/agent-session/launch/s
 import { isBotPage } from '@/lib/bots/workspaces/bot-workspace'
 import { isEmptyWorkspaceDefaultSurfacePending } from '@/lib/workspace/activation/initial-surface/empty-workspace-default-surface-claims'
 import { createInitialTerminalThroughLayoutOwner } from '@/store/terminals/tabs/creation/terminal-tab-create-through-layout-owner'
+import {
+  findInitialHomeChatAgent,
+  openEmptyWorkspaceChat
+} from '@/lib/workspace/activation/initial-surface/empty-workspace-default-agent-chat'
+import { isMainWindow } from '@/lib/workspace/ownership/window-ownership-client'
+import { isWebClientLocation } from '@/app-shell/platform/web-client-location'
 import type { TerminalColdActivationController } from './terminal-cold-activation'
 
 type TerminalStartupController = Pick<
@@ -61,7 +67,7 @@ export function useTerminalStartupActivation(controller: TerminalStartupControll
       return
     }
     let cancelled = false
-    void gateWorktreeAgentActivation(activeWorktreeId).then((outcome) => {
+    void gateWorktreeAgentActivation(activeWorktreeId).then(async (outcome) => {
       if (
         cancelled ||
         outcome === 'blocked' ||
@@ -74,15 +80,36 @@ export function useTerminalStartupActivation(controller: TerminalStartupControll
         return
       }
       // Only applied decisions consume the gate; canceled/blocked checks stay retryable and reruns share the in-flight promise.
-      startupActivationGateWorktreeIdsRef.current.add(activeWorktreeId)
       if (outcome !== 'empty') {
+        startupActivationGateWorktreeIdsRef.current.add(activeWorktreeId)
         return
+      }
+      const state = useAppStore.getState()
+      const firstChat =
+        isMainWindow() &&
+        !isWebClientLocation() &&
+        state.initialHomeChatWorkspaceId === activeWorktreeId &&
+        state.settings?.agentDefaultSurface === 'chat' &&
+        state.settings.defaultTuiAgent === null
+      const agent = firstChat
+        ? await findInitialHomeChatAgent(activeWorktreeId).catch(() => null)
+        : null
+      if (
+        cancelled ||
+        useAppStore.getState().activeWorktreeId !== activeWorktreeId ||
+        isEmptyWorkspaceDefaultSurfacePending(activeWorktreeId)
+      ) {
+        return
+      }
+      startupActivationGateWorktreeIdsRef.current.add(activeWorktreeId)
+      if (firstChat) {
+        useAppStore.setState({ initialHomeChatWorkspaceId: null })
       }
       // A pending or unanswered chat create, or a bot's Chat, owns the surface before its tab is published.
       if (hasStructuredAgentLaunchInWorktree(activeWorktreeId) || isBotPage(activeWorktreeId)) {
         return
       }
-      // Why: the activation gate reconciles durable/live agent state first; only an actually empty, never-visited workspace receives a default shell.
+      // Recheck the layout after discovery in case a tab opened while the host was answering.
       const { renderableTabCount } = reconcileWorktreeTabModel(activeWorktreeId)
       // Only recorded closes preserve emptiness; reread at decision time because rows can change while waiting.
       const emptiedOnPurpose = isTerminalWorkspaceEmptiedOnPurpose(
@@ -90,15 +117,19 @@ export function useTerminalStartupActivation(controller: TerminalStartupControll
         activeWorktreeId
       )
       if (shouldSeedDefaultSurface(activeWorktreeId, renderableTabCount, emptiedOnPurpose)) {
-        if (
-          createInitialTerminalThroughLayoutOwner(useAppStore.getState, activeWorktreeId, () =>
+        const seedShell = () => {
+          const create = () =>
             createTab(activeWorktreeId, undefined, undefined, { pendingActivationSpawn: true })
-          )
-        ) {
-          return
+          if (
+            !createInitialTerminalThroughLayoutOwner(useAppStore.getState, activeWorktreeId, create)
+          ) {
+            create()
+          }
+          return true
         }
-        // Initial default tabs must not count as user activity and reorder the sidebar; explicit New Tab still does.
-        createTab(activeWorktreeId, undefined, undefined, { pendingActivationSpawn: true })
+        if (!agent || !openEmptyWorkspaceChat(activeWorktreeId, agent, seedShell)) {
+          seedShell()
+        }
       }
     })
     return () => {

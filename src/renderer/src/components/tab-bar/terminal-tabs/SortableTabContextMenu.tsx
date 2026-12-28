@@ -1,3 +1,4 @@
+import { SidebarCloseItems } from '../pane-actions/SidebarCloseItems'
 import { CopyX, Pencil, Pin, PinOff, SquareTerminal, Timer, X } from 'lucide-react'
 import {
   ContextMenuItem,
@@ -69,6 +70,10 @@ export function SortableTabContextMenu({
   onActivate,
   onClose,
   onCloseOthers,
+  hasTabsToLeft,
+  hasTabsToRight,
+  onCloseToLeft,
+  onCloseToRight,
   onCloseSplitPane,
   onRenameOpen,
   onSetTabColor,
@@ -169,6 +174,12 @@ export function SortableTabContextMenu({
         <CopyX className="size-3.5" />
         {t('auto.components.tab.bar.SortableTabContextMenu.8d16f9cd30', 'Close Others')}
       </ContextMenuItem>
+      <SidebarCloseItems
+        hasTabsToLeft={hasTabsToLeft}
+        hasTabsToRight={hasTabsToRight}
+        onCloseToLeft={() => onCloseToLeft(tab.id)}
+        onCloseToRight={() => onCloseToRight(tab.id)}
+      />
       <CloseSplitPaneMenuItem menuKind="context" onCloseSplitPane={onCloseSplitPane} />
       <ContextMenuSeparator />
       {closable ? (

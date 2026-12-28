@@ -1,3 +1,4 @@
+import { useAppStoreKey } from '@/store/use-app-store-keys'
 import {
   ContextMenuSeparator,
   ContextMenuSub,
@@ -58,7 +59,11 @@ export function TabWorkspaceLayoutMenuSection({
   shortcutLabels?: Partial<Record<TabSplitDirection, string>>
 }): React.JSX.Element | null {
   const t = useTranslate()
-  const canMoveToSplit = canMoveTabToNewPaneColumn(unifiedTabId, groupId)
+  const classic = useAppStoreKey(
+    'settings',
+    (settings) => settings?.classicWorkspaceLayout === true
+  )
+  const canMoveToSplit = classic && canMoveTabToNewPaneColumn(unifiedTabId, groupId)
   const windowModel = useTabWindowMenuModel({
     tabId: unifiedTabId,
     groupId,

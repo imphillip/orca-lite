@@ -1,4 +1,12 @@
 {
+  "lite": {
+    "classicWorkspaceLayout": "原版工作区布局",
+    "classicWorkspaceLayoutDescription": "在顶部显示标签栏并恢复工作区分屏。",
+    "toggleTabs": "工作区标签页",
+    "tabActions": "标签页操作",
+    "closeAbove": "关闭上方标签页",
+    "closeBelow": "关闭下方标签页"
+  },
   "agentLaunch": {
     "connectSsh": "连接到此工作区的 SSH 主机，然后重试",
     "sshUnavailable": "此 SSH 主机无法启动终端会话。请在工作区中打开终端，并在那里启动智能体",

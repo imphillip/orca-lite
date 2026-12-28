@@ -143,7 +143,8 @@ export function createRequestedBrowserTab(
         )
       : undefined
 
-    const browserPaneGroupId = data.split
+    const split = store.settings?.classicWorkspaceLayout === true ? data.split : undefined
+    const browserPaneGroupId = split
       ? existingBrowserPaneGroupId(
           store,
           worktreeId,
@@ -173,8 +174,8 @@ export function createRequestedBrowserTab(
       title: data.url,
       browserPageId: naming.browserPageId,
       ...(naming.namedByPage ? { namedByPage: true } : {}),
-      ...(data.split && !browserPaneGroupId
-        ? { split: browserTabSplitTarget(store, worktreeId, data.split, data.splitFromTabId) }
+      ...(split && !browserPaneGroupId
+        ? { split: browserTabSplitTarget(store, worktreeId, split, data.splitFromTabId) }
         : {
             targetGroupId:
               browserPaneGroupId ??
@@ -188,7 +189,7 @@ export function createRequestedBrowserTab(
       sessionPartition,
       // This runtime asks for desktop-rendered pages, including managed-SSH workspaces; explicit null prevents streaming another host’s page.
       browserRuntimeEnvironmentId: null,
-      activate: data.activate === true
+      activate: data.activate === true || Boolean(data.split && !split)
     })
     // Why: registerGuest fires with the page ID, not the workspace ID; return it so waitForTabRegistration can correlate.
     const pages = useAppStore.getState().browserPagesByWorkspace[workspace.id] ?? []

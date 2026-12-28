@@ -233,6 +233,15 @@ export function useAppStartupHydration(onOnboardingLoaded: (state: OnboardingSta
           const onboardingState = await onboardingPromise
           if (!cancelled) {
             onOnboardingLoadedRef.current(onboardingState)
+            if (
+              persistedUI.launchesSinceOnboardingClosed === 1 &&
+              onboardingState.outcome === 'dismissed' &&
+              sessionRead.session.activeWorktreeId
+            ) {
+              useAppStore.setState({
+                initialHomeChatWorkspaceId: sessionRead.session.activeWorktreeId
+              })
+            }
           }
 
           // Reconnect SSH before PTY attach; defer passphrase targets to focus. Never dial runtime-owned targets here: ssh.connect would dispose the runtime’s relay.
