@@ -23,6 +23,7 @@ import {
   withSidebarSectionsIntro
 } from './new-profile-cohort-seeds'
 import { isPlainRecord } from '../../../../shared/validation/plain-record'
+import { withLiteDesktopDefaults } from './initial-home-workspace-state'
 
 const APP_RAIL_ROLLOUT_KEYS = [
   'experimentalAppRail',
@@ -33,7 +34,7 @@ const APP_RAIL_ROLLOUT_KEYS = [
 export class LoadedCohortMigrationOperations {
   constructor(
     private readonly runtime: Pick<StoreRuntimeState, 'load'> &
-      Partial<Pick<StoreRuntimeState, 'leaveUsageSharingUnset'>>
+      Partial<Pick<StoreRuntimeState, 'leaveUsageSharingUnset' | 'serverProfile'>>
   ) {}
 
   /** Freezes each rollout's new-or-existing cohort on first load, before a save makes a fresh install look existing. */
@@ -70,6 +71,32 @@ export class LoadedCohortMigrationOperations {
         }
       }
     }
+    if (!existingProfile && state.settings?.unifiedSidebarIntro === undefined) {
+      this.runtime.load.requestSave()
+      state = {
+        ...state,
+        settings: {
+          ...state.settings,
+          unifiedSidebarIntro: NEW_PROFILE_COHORT_SEEDS.unifiedSidebarIntro
+        }
+      }
+    }
+    // Saved profiles stay unset, not off, so a later default can still reach them.
+    if (
+      !existingProfile &&
+      !this.runtime.serverProfile &&
+      state.settings?.experimentalUnifiedSidebar === undefined
+    ) {
+      this.runtime.load.requestSave()
+      state = {
+        ...state,
+        settings: {
+          ...state.settings,
+          experimentalUnifiedSidebar: NEW_PROFILE_COHORT_SEEDS.experimentalUnifiedSidebar,
+          unifiedSidebarView: NEW_PROFILE_COHORT_SEEDS.unifiedSidebarView
+        }
+      }
+    }
     if (!fileExistedOnLoad) {
       state = {
         ...state,
@@ -88,6 +115,10 @@ export class LoadedCohortMigrationOperations {
           claudeCodeThemeSyncOffer: NEW_PROFILE_COHORT_SEEDS.claudeCodeThemeSyncOffer
         }
       }
+    }
+    if (!existingProfile && !this.runtime.serverProfile && state.onboarding?.closedAt === null) {
+      this.runtime.load.requestSave()
+      return withLiteDesktopDefaults(state)
     }
     return state
   }
@@ -160,7 +191,11 @@ export class LoadedCohortMigrationOperations {
       this.runtime.load.requestSave()
       return {
         ...state,
-        ui: { ...state.ui, ...NEW_PROFILE_UI_SEEDS }
+        ui: {
+          ...state.ui,
+          ...NEW_PROFILE_UI_SEEDS,
+          ...(this.runtime.serverProfile ? { groupBy: state.ui.groupBy } : {})
+        }
       }
     }
     const saved = isPlainRecord(savedProfile.settings) ? savedProfile.settings : undefined

@@ -7,16 +7,22 @@ import { getProjectHostSetupWorktreeMeta } from '#shared/project/host-setup/proj
 import { migrateLegacyWorktreeMetadata } from '../worktree-metadata/worktree-identity-metadata-migration'
 import { mergeWorktreeMetaForWrite } from '../worktree-metadata/worktree-meta-write-normalization'
 
-export function createInitialHomeWorkspaceState(state: PersistedState, repo: Repo): PersistedState {
-  const initial = createInitialFolderWorkspaceState(state, repo)
-  initial.settings = { ...state.settings, agentDefaultSurface: 'chat' }
-  initial.onboarding = {
-    ...state.onboarding,
-    closedAt: Date.now(),
-    outcome: 'dismissed',
-    checklist: { ...state.onboarding.checklist, dismissed: true }
+export function withLiteDesktopDefaults(state: PersistedState): PersistedState {
+  return {
+    ...state,
+    settings: { ...state.settings, agentDefaultSurface: 'chat' },
+    onboarding: {
+      ...state.onboarding,
+      closedAt: Date.now(),
+      outcome: 'dismissed',
+      checklist: { ...state.onboarding.checklist, dismissed: true }
+    },
+    ui: { ...state.ui, setupGuideSidebarDismissed: true }
   }
-  initial.ui = { ...state.ui, setupGuideSidebarDismissed: true }
+}
+
+export function createInitialHomeWorkspaceState(state: PersistedState, repo: Repo): PersistedState {
+  const initial = withLiteDesktopDefaults(createInitialFolderWorkspaceState(state, repo))
   const worktreeId = getRepoMainWorktreeId(repo)
   initial.worktreeMetaByIdentity = { ...state.worktreeMetaByIdentity }
   initial.worktreeIdentityAliases = { ...state.worktreeIdentityAliases }
