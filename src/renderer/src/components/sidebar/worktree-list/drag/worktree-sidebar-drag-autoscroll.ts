@@ -1,3 +1,8 @@
+import { EDGE_ZONE_PX, START_SLACK_PX } from '@/lib/list-interaction/sidebar-drag-autoscroll'
+export {
+  getWorktreeSidebarDragAutoscroll,
+  START_SLACK_PX
+} from '@/lib/list-interaction/sidebar-drag-autoscroll'
 import type { DraggedWorktreeCopies } from './dragged-worktree-copies'
 import type { WorktreeDragGroup } from './worktree-manual-order'
 import type { WorktreeDragUnitGroup } from './worktree-drag-units'
@@ -6,12 +11,7 @@ import type {
   WorktreeSidebarDropAnchor
 } from './worktree-sidebar-drag-geometry'
 
-const EDGE_ZONE_PX = 56
-const MAX_OUTSIDE_EDGE_PX = 48
-export const START_SLACK_PX = 8
 const START_SCROLL_PX = 40
-const MAX_SCROLL_SPEED_PX_PER_SECOND = 960
-const MAX_FRAME_MS = 32
 const DROP_BOUNDS_PADDING_PX = 8
 
 export type DragStart = { y: number; scrollTop: number; scrolled: number }
@@ -65,10 +65,6 @@ export type WorktreeSidebarDragSession = {
   lifts?: boolean
 }
 
-export type WorktreeSidebarAutoscrollResult = {
-  scrollTop: number
-}
-
 export type WorktreeSidebarBoundaryDropResult =
   | {
       kind: 'drop'
@@ -77,48 +73,6 @@ export type WorktreeSidebarBoundaryDropResult =
     }
   | { kind: 'inside' }
   | { kind: 'outside' }
-
-export function getWorktreeSidebarDragAutoscroll(args: {
-  point: WorktreeSidebarDragPoint
-  /** Where the drag began: resting there never scrolls, only going on towards the edge does. */
-  startY?: number
-  containerRect: Pick<DOMRect, 'left' | 'right' | 'top' | 'bottom'>
-  scrollTop: number
-  scrollHeight: number
-  clientHeight: number
-  elapsedMs: number
-}): WorktreeSidebarAutoscrollResult | null {
-  const { point, containerRect } = args
-  if (point.clientX < containerRect.left || point.clientX > containerRect.right) {
-    return null
-  }
-
-  const maxScrollTop = Math.max(0, args.scrollHeight - args.clientHeight)
-  if (maxScrollTop <= 0) {
-    return null
-  }
-
-  const scrollTop = Math.max(0, Math.min(maxScrollTop, args.scrollTop))
-  const elapsedMs = Math.max(0, Math.min(MAX_FRAME_MS, args.elapsedMs))
-  if (elapsedMs <= 0) {
-    return null
-  }
-
-  const edge = getVerticalEdgeIntensity(point.clientY, containerRect, args.startY)
-  if (!edge) {
-    return null
-  }
-
-  const nextScrollTop = Math.max(
-    0,
-    Math.min(
-      maxScrollTop,
-      scrollTop +
-        edge.direction * edge.intensity * MAX_SCROLL_SPEED_PX_PER_SECOND * (elapsedMs / 1000)
-    )
-  )
-  return nextScrollTop === scrollTop ? null : { scrollTop: nextScrollTop }
-}
 
 export function getWorktreeSidebarBoundaryDrop(args: {
   localY: number
@@ -182,26 +136,4 @@ export function refreshWorktreeSidebarDragSession(args: {
   }
 
   return { ...args.session, rects: args.rects }
-}
-
-function getVerticalEdgeIntensity(
-  clientY: number,
-  containerRect: Pick<DOMRect, 'top' | 'bottom'>,
-  startY = (containerRect.top + containerRect.bottom) / 2
-): { direction: -1 | 1; intensity: number } | null {
-  if (clientY < containerRect.top - MAX_OUTSIDE_EDGE_PX) {
-    return null
-  }
-  if (clientY > containerRect.bottom + MAX_OUTSIDE_EDGE_PX) {
-    return null
-  }
-  const topZoneEnd = Math.min(containerRect.top + EDGE_ZONE_PX, startY - START_SLACK_PX)
-  if (clientY <= topZoneEnd) {
-    return { direction: -1, intensity: Math.min(1, (topZoneEnd - clientY) / EDGE_ZONE_PX) }
-  }
-  const bottomZoneStart = Math.max(containerRect.bottom - EDGE_ZONE_PX, startY + START_SLACK_PX)
-  if (clientY >= bottomZoneStart) {
-    return { direction: 1, intensity: Math.min(1, (clientY - bottomZoneStart) / EDGE_ZONE_PX) }
-  }
-  return null
 }

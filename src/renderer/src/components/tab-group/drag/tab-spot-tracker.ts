@@ -1,4 +1,4 @@
-import { getWorktreeSidebarDragAutoscroll } from '@/components/sidebar/worktree-list/drag/worktree-sidebar-drag-autoscroll'
+import { getWorktreeSidebarDragAutoscroll } from '@/lib/list-interaction/sidebar-drag-autoscroll'
 import {
   requestVirtualizedScrollAnchorRecord,
   supersedeVirtualizedScrollAnchorRestore
