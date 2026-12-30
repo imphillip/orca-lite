@@ -44,6 +44,7 @@ const getShortcutDefinitionSearchEntries = createLocalizedCatalog(() =>
 
 export function getShortcutsPaneSearchEntries(options?: {
   includeManagedBrowser?: boolean
+  includeTabSplits?: boolean
   includeMobileEmulator?: boolean
   /** Fail-closed: inactive floating actions have no rows, so search must not find them. */
   includeFloatingWorkspace?: boolean
@@ -58,6 +59,7 @@ export function getShortcutsPaneSearchEntries(options?: {
     ...getShortcutDefinitionSearchEntries()
       .filter(
         ({ actionId }) =>
+          (options?.includeTabSplits || actionId !== 'tab.newBrowserSplitRight') &&
           (includeManagedBrowser ||
             (actionId !== 'tab.newBrowser' && actionId !== 'tab.newBrowserSplitRight')) &&
           (includeMobileEmulator || actionId !== 'tab.newSimulator') &&

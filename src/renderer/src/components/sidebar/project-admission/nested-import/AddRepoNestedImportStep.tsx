@@ -1,3 +1,4 @@
+import { showProjectGroups } from '@/lib/workspace/project-group-visibility'
 import { useId, useState, type Dispatch, type SetStateAction } from 'react'
 import { CircleStop, Loader2 } from 'lucide-react'
 import { DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog'
@@ -160,23 +161,25 @@ export function AddRepoNestedImportStep({
             )}
           </p>
         ) : null}
-        <div className="flex shrink-0 flex-wrap items-center justify-between gap-2">
-          <div className="flex items-center gap-2">
-            <Checkbox
-              id={groupInSidebarId}
-              checked={groupSeparatelyInSidebar}
-              onCheckedChange={(checked) => setGroupSeparatelyInSidebar(checked === true)}
-              disabled={isAdding || scanInProgress || noRepositoriesSelected}
-            />
-            <Label htmlFor={groupInSidebarId}>
-              <span className="cursor-pointer text-xs text-muted-foreground">
-                {t(
-                  'auto.components.sidebar.AddRepoNestedImportStep.groupSeparatelyInSidebar',
-                  'Group in sidebar when importing separately'
-                )}
-              </span>
-            </Label>
-          </div>
+        <div className="flex shrink-0 flex-wrap items-center justify-end gap-2">
+          {showProjectGroups && (
+            <div className="flex items-center gap-2">
+              <Checkbox
+                id={groupInSidebarId}
+                checked={groupSeparatelyInSidebar}
+                onCheckedChange={(checked) => setGroupSeparatelyInSidebar(checked === true)}
+                disabled={isAdding || scanInProgress || noRepositoriesSelected}
+              />
+              <Label htmlFor={groupInSidebarId}>
+                <span className="cursor-pointer text-xs text-muted-foreground">
+                  {t(
+                    'auto.components.sidebar.AddRepoNestedImportStep.groupSeparatelyInSidebar',
+                    'Group in sidebar when importing separately'
+                  )}
+                </span>
+              </Label>
+            </div>
+          )}
           <div className="flex shrink-0 flex-wrap justify-end gap-2">
             {noRepositoriesSelected ? (
               <Button
@@ -189,7 +192,9 @@ export function AddRepoNestedImportStep({
               </Button>
             ) : null}
             <Button
-              onClick={() => handleImport(groupSeparatelyInSidebar ? 'group' : 'separate')}
+              onClick={() =>
+                handleImport(showProjectGroups && groupSeparatelyInSidebar ? 'group' : 'separate')
+              }
               disabled={isAdding || scanInProgress || noRepositoriesSelected}
               variant={isSsh ? 'default' : 'outline'}
             >

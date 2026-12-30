@@ -82,7 +82,12 @@ export function beginNativeChatSideChatPlacement(
       return
     }
     forkTabId = tabId
-    const tabs = useAppStore.getState().unifiedTabsByWorktree[worktreeId] ?? []
+    const state = useAppStore.getState()
+    if (state.settings?.classicWorkspaceLayout !== true) {
+      finish()
+      return
+    }
+    const tabs = state.unifiedTabsByWorktree[worktreeId] ?? []
     const fork = tabs.find((tab) => tab.id === tabId)
     const sourceGroupId = tabs.find((tab) => tab.id === sourceTabId)?.groupId
     // Already in another pane, or the source is gone: where it is now is beside enough.

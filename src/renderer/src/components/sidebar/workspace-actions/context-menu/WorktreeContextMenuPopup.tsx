@@ -1,3 +1,4 @@
+import { showProjectGroups } from '@/lib/workspace/project-group-visibility'
 import {
   DropdownMenu,
   DropdownMenuItem,
@@ -261,7 +262,7 @@ export function WorktreeContextMenuPopup({
                   />
                   <WorktreeCopySubMenu model={model} />
                   <WorktreeLineageSubMenu model={model} />
-                  <WorktreeProjectGroupSubMenu model={model} />
+                  {showProjectGroups && <WorktreeProjectGroupSubMenu model={model} />}
                   {folderWorkspaceId ? (
                     <WslMoveFolderWorkspaceMenuItem folderWorkspaceId={folderWorkspaceId} />
                   ) : repo ? (

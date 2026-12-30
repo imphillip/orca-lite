@@ -1,3 +1,4 @@
+import { visibleProjectGroups } from '@/lib/workspace/project-group-visibility'
 import { useAppViewExternalStore } from '@/store/retained-views/app-state-view'
 import { useCallback, useMemo } from 'react'
 import { useShallow } from '@/store/shallow'
@@ -258,7 +259,8 @@ export function useListedThreads(
   const isKept = useKeptWorkspace()
   const repos = useAppStoreKey('repos')
   const repoMap = getIndexedRepoMap(repos)
-  const projectGroups = useAppStoreKey('projectGroups')
+  const groups = useAppStoreKey('projectGroups')
+  const projectGroups = useMemo(() => visibleProjectGroups(groups), [groups])
   // The same project on two computers can be hidden on one of them.
   const repoOf = useMemo(() => createHostScopedRepoOf(repos, repoMap), [repos, repoMap])
   const hostIds = useAppStoreKey('visibleWorkspaceHostIds')

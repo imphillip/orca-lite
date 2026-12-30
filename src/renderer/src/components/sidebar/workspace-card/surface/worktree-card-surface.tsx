@@ -1,5 +1,11 @@
 import React, { useState } from 'react'
-import { ChevronRight, LoaderCircle } from 'lucide-react'
+import { ChevronRight, LoaderCircle, Plus } from 'lucide-react'
+import { toast } from 'sonner'
+import { getWorktreeExecutionHostId } from '#shared/execution-host/execution-host'
+import { watchChatOpenIntent } from '@/lib/agent-session/open/chat-open-intent'
+import { cancelPendingBotThreadOpen } from '@/lib/agent-session/open/bot-thread-open-lifecycle'
+import { Button } from '@/components/ui/button'
+import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import { useAppStoreEntry, useAppStoreKey } from '@/store/use-app-store-keys'
 import { useTranslate } from '@/i18n/use-translate'
 import { useTabGroupWorkspaceModel } from '../../../tab-group/workspace-model/useTabGroupWorkspaceModel'
@@ -273,11 +279,18 @@ function CardSurface({ card }: CardSurfaceProps): React.JSX.Element {
             </button>
             <div className="min-w-0 flex-1">{parentCardContent}</div>
             <div
-              ref={setCreateTarget}
-              className="shrink-0"
+              className="flex shrink-0 items-center"
               onPointerDown={(event) => event.stopPropagation()}
               onClick={(event) => event.stopPropagation()}
-            />
+            >
+              <div ref={setCreateTarget} />
+              {!worktree.isBare &&
+                !worktree.isArchived &&
+                !worktree.botOwner &&
+                !worktree.orchestrationProvenance && (
+                  <NewChatButton card={card} onOpening={() => setExpanded(true)} />
+                )}
+            </div>
           </div>
         ) : (
           parentCardContent
@@ -333,6 +346,59 @@ function CardSurface({ card }: CardSurfaceProps): React.JSX.Element {
         </div>
       ) : null}
     </>
+  )
+}
+
+function NewChatButton({
+  card,
+  onOpening
+}: {
+  card: WorktreeCardController
+  onOpening: () => void
+}) {
+  const t = useTranslate()
+  const [busy, setBusy] = useState(false)
+  const label = t('threads.newChat', 'New chat')
+  async function openChat() {
+    const { worktree, repo } = card
+    const hostId = getWorktreeExecutionHostId(worktree, repo)
+    cancelPendingBotThreadOpen()
+    const intent = watchChatOpenIntent()
+    setBusy(true)
+    try {
+      const { startThread } = await import('../../threads/start-thread')
+      await startThread({ id: worktree.id, hostId }, intent.moved, {
+        launch: { requestedSurface: 'chat', launchSource: 'sidebar' },
+        onOpening
+      })
+    } catch (error) {
+      if (!intent.moved()) {
+        toast.error(
+          error instanceof Error ? error.message : t('threads.error', 'Could not start thread')
+        )
+      }
+    } finally {
+      intent.stop()
+      setBusy(false)
+    }
+  }
+  return (
+    <Tooltip>
+      <TooltipTrigger asChild>
+        <Button
+          type="button"
+          size="icon-xs"
+          variant="ghost-muted"
+          className="size-5"
+          aria-label={label}
+          disabled={busy || card.isRuntimeDisconnected}
+          onClick={() => void openChat()}
+        >
+          <Plus className="size-3.5" />
+        </Button>
+      </TooltipTrigger>
+      <TooltipContent>{label}</TooltipContent>
+    </Tooltip>
   )
 }
 

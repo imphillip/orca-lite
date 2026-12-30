@@ -1,3 +1,4 @@
+import { showProjectGroups } from '@/lib/workspace/project-group-visibility'
 import type React from 'react'
 import type { ExecutionHostId } from '../../../../../../shared/execution-host/execution-host'
 import type { FolderWorkspacePathStatus } from '../../../../../../shared/folder-workspaces/folder-workspace-path-status'
@@ -40,7 +41,7 @@ export function SectionHeaderActions({
     <ProjectHeaderActions>
       {children}
 
-      {projectGroupId ? (
+      {showProjectGroups && projectGroupId ? (
         <ProjectGroupHeaderMenu
           groupId={projectGroupId}
           hostId={projectGroupHostId}

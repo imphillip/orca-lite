@@ -100,6 +100,7 @@ export function useSettingsNavigationMetadata(
   const groupingSettings = getProjectGroupingSettings(settings)
   const floatingWorkspaceShortcutsActive = useAppStore(selectFloatingWorkspaceShortcutsActive)
   const skillsPageAvailable = settings?.skillsPageAvailable === true
+  const classicWorkspaceLayout = settings?.classicWorkspaceLayout === true
   const workspaceBoardAvailable = isWorkspaceBoardAvailable(settings)
   const typedChatPermissions = useChatSettingsOwnPermissions()
   const hostQueuesMessages = useStructuredAgentSessionHostQueuesMessages({ kind: 'local' })
@@ -219,6 +220,7 @@ export function useSettingsNavigationMetadata(
               sidebarAppearanceInSettings,
               floatingWorkspaceInSettings,
               floatingWorkspaceShortcutsActive,
+              classicWorkspaceLayout,
               workspaceBoardAvailable,
               skillsPageAvailable,
               isDev: import.meta.env.DEV,
@@ -265,6 +267,7 @@ export function useSettingsNavigationMetadata(
       sidebarAppearanceInSettings,
       floatingWorkspaceInSettings,
       floatingWorkspaceShortcutsActive,
+      classicWorkspaceLayout,
       workspaceBoardAvailable,
       skillsPageAvailable,
       optInOnlyExperiments.agentDashboard,

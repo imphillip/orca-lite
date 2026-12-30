@@ -312,7 +312,7 @@ export class LoadedStateParsingOperations {
       repos: migrated.repos.length,
       workspaceSessionBytes: Buffer.byteLength(JSON.stringify(migrated.workspaceSession))
     }))
-    return migrated
+    return this.cohorts.applyLiteSidebarDefaults(migrated)
   }
 }
 

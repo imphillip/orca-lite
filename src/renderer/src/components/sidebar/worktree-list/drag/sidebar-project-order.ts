@@ -1,3 +1,4 @@
+import { visibleProjectGroups } from '@/lib/workspace/project-group-visibility'
 import { createContext, startTransition, useCallback, useMemo, useOptimistic } from 'react'
 import { toast } from 'sonner'
 import { translate } from '@/i18n/i18n'
@@ -70,7 +71,8 @@ function previewOrder(catalog: Catalog, move: Drop): Catalog {
 
 export function useSidebarProjectOrder() {
   const repos = useAppStoreKey('repos')
-  const projectGroups = useAppStoreKey('projectGroups') ?? EMPTY_PROJECT_GROUPS
+  const groups = useAppStoreKey('projectGroups') ?? EMPTY_PROJECT_GROUPS
+  const projectGroups = useMemo(() => visibleProjectGroups(groups), [groups])
   const catalog = useMemo(() => ({ repos, projectGroups }), [repos, projectGroups])
   // Keep the save queue's rollback snapshots free of unconfirmed ranks.
   const [shown, show] = useOptimistic(catalog, previewOrder)

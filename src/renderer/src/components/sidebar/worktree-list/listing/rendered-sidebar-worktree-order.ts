@@ -1,3 +1,4 @@
+import { visibleProjectGroups } from '@/lib/workspace/project-group-visibility'
 import {
   selectDetectedWorktreesByRepo,
   selectWorktreesByRepo,
@@ -144,7 +145,7 @@ export function computeRenderedSidebarRows(
   const visibleHostIdSet = projectWindowScope
     ? null
     : getVisibleSidebarHostIdSet(state.visibleWorkspaceHostIds, state.workspaceHostScope)
-  const allProjectGroups = state.projectGroups ?? []
+  const allProjectGroups = visibleProjectGroups(state.projectGroups ?? [])
   const effectiveRepos = projectWindowScope
     ? filterReposForProjectWindow(state.repos, projectWindowScope)
     : state.repos

@@ -28,7 +28,6 @@ import { appStoreActions } from '@/store/actions'
 export function shouldShowMobileButton(
   settings: Partial<Pick<GlobalSettings, 'showMobileButton'>> | null | undefined
 ): boolean {
-  // Default-off: existing profiles without a choice were migrated to an explicit true on load.
   return settings?.showMobileButton === true
 }
 

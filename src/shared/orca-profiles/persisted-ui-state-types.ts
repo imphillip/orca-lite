@@ -293,6 +293,8 @@ export type PersistedUIState = {
   worktreeCardsMinimalDisplayIntroSeen?: boolean
   /** Suppress the App rail intro for new profiles, previous rail users and anyone already shown it. */
   appRailIntroSeen?: boolean
+  _liteSidebarDefaultsApplied?: boolean
+  _liteThreadsDefaultApplied?: boolean
   /** Retired launch card for the speech model update; kept because a paired client from that build still sends it. */
   speechModelUpdateNoticeSeen?: boolean
   /** One-shot pane banner explaining Claude Code's own diff panel; set when the user closes it. */

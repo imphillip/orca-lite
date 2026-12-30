@@ -1,3 +1,4 @@
+import { showProjectGroups } from '@/lib/workspace/project-group-visibility'
 import { AgentStateDot } from '@/components/agent/status/AgentStateDot'
 import { FolderTree } from 'lucide-react'
 import { cn } from '@/lib/class-names'
@@ -155,17 +156,19 @@ export function UnifiedThreadGroupHeader({
             </ProjectHeaderActions>
           ) : projectGroup ? (
             <ProjectHeaderActions>
-              <ProjectGroupHeaderMenu
-                groupId={projectGroup.id}
-                hostId={getRepoExecutionHostId(projectGroup)}
-                label={row.label}
-                projectGroup={projectGroup.parentPath ? projectGroup : null}
-                onRefreshProjectGroup={(group) =>
-                  void groupDialogs.handleRefreshProjectGroup(group)
-                }
-                onRename={groupDialogs.handleRenameProjectGroup}
-                onDelete={groupDialogs.handleDeleteProjectGroup}
-              />
+              {showProjectGroups && (
+                <ProjectGroupHeaderMenu
+                  groupId={projectGroup.id}
+                  hostId={getRepoExecutionHostId(projectGroup)}
+                  label={row.label}
+                  projectGroup={projectGroup.parentPath ? projectGroup : null}
+                  onRefreshProjectGroup={(group) =>
+                    void groupDialogs.handleRefreshProjectGroup(group)
+                  }
+                  onRename={groupDialogs.handleRenameProjectGroup}
+                  onDelete={groupDialogs.handleDeleteProjectGroup}
+                />
+              )}
               {projectGroup.parentPath ? (
                 <ProjectGroupCreateWorkspaceButton
                   projectGroup={projectGroup}

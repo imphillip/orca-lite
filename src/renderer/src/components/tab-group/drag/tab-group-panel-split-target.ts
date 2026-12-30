@@ -1,3 +1,4 @@
+import { useAppStore } from '@/store/index'
 import type { DragEndEvent, DragMoveEvent, DragOverEvent } from '@dnd-kit/core'
 import type {
   TabGroup,
@@ -251,7 +252,7 @@ export function resolveActivePaneColumnSplitTarget({
   }
 
   const overData = event.over?.data.current
-  if (activeData.vertical) {
+  if (activeData.vertical || useAppStore.getState().settings?.classicWorkspaceLayout !== true) {
     return null
   }
   const panelHit = findTabGroupPanelUnderPointer(worktreeId, rawPointer, { geometry })

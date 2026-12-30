@@ -1,3 +1,4 @@
+import { showProjectGroups } from '@/lib/workspace/project-group-visibility'
 import React from 'react'
 import {
   CircleX,
@@ -118,39 +119,43 @@ export function RepoHeaderProjectActionsMenuContent({
           {getWorktreeVisibilityMenuLabel(repo, actions.getWorktreeVisibilityDefaults(repo), t)}
         </DropdownMenuItem>
       ) : null}
-      <DropdownMenuItem onSelect={() => actions.onCreateGroupFromRepo(repo)}>
-        {/* Not FolderPlus: that now means "Add project" in the sidebar header above. */}
-        <FolderTree className="size-3.5" />
-        {t('auto.components.sidebar.WorktreeList.cbfd565f83', 'New group from project')}
-      </DropdownMenuItem>
-      {moveChoices.length > 0 ? (
-        <DropdownMenuSub>
-          <DropdownMenuSubTrigger>
-            <FolderInput className="size-3.5" />
-            {t('auto.components.sidebar.WorktreeList.4a08fb55f2', 'Move to group')}
-          </DropdownMenuSubTrigger>
-          <DropdownMenuSubContent scrollable>
-            {moveChoices.map((group) => (
-              <DropdownMenuItem
-                key={group.id}
-                disabled={repo.projectGroupId === group.id}
-                onSelect={() => actions.onMoveProjectToGroup(repo, group.id)}
-              >
-                <ProjectGroupMoveTargetName
-                  name={group.name}
-                  hostId={moveChoiceHosts.get(group.id)}
-                />
-              </DropdownMenuItem>
-            ))}
-          </DropdownMenuSubContent>
-        </DropdownMenuSub>
-      ) : null}
-      {repo.projectGroupId ? (
-        <DropdownMenuItem onSelect={() => actions.onRemoveProjectFromGroup(repo)}>
-          <CircleX className="size-3.5" />
-          {t('auto.components.sidebar.WorktreeList.64e55f7f01', 'Remove from group')}
-        </DropdownMenuItem>
-      ) : null}
+      {showProjectGroups && (
+        <>
+          <DropdownMenuItem onSelect={() => actions.onCreateGroupFromRepo(repo)}>
+            {/* Not FolderPlus: that now means "Add project" in the sidebar header above. */}
+            <FolderTree className="size-3.5" />
+            {t('auto.components.sidebar.WorktreeList.cbfd565f83', 'New group from project')}
+          </DropdownMenuItem>
+          {moveChoices.length > 0 ? (
+            <DropdownMenuSub>
+              <DropdownMenuSubTrigger>
+                <FolderInput className="size-3.5" />
+                {t('auto.components.sidebar.WorktreeList.4a08fb55f2', 'Move to group')}
+              </DropdownMenuSubTrigger>
+              <DropdownMenuSubContent scrollable>
+                {moveChoices.map((group) => (
+                  <DropdownMenuItem
+                    key={group.id}
+                    disabled={repo.projectGroupId === group.id}
+                    onSelect={() => actions.onMoveProjectToGroup(repo, group.id)}
+                  >
+                    <ProjectGroupMoveTargetName
+                      name={group.name}
+                      hostId={moveChoiceHosts.get(group.id)}
+                    />
+                  </DropdownMenuItem>
+                ))}
+              </DropdownMenuSubContent>
+            </DropdownMenuSub>
+          ) : null}
+          {repo.projectGroupId ? (
+            <DropdownMenuItem onSelect={() => actions.onRemoveProjectFromGroup(repo)}>
+              <CircleX className="size-3.5" />
+              {t('auto.components.sidebar.WorktreeList.64e55f7f01', 'Remove from group')}
+            </DropdownMenuItem>
+          ) : null}
+        </>
+      )}
       <WslMoveProjectMenuItem repo={repo} />
       <RepoHeaderWindowMenuItems resolvedEntries={resolvedWindowEntries} />
       <DropdownMenuSeparator />

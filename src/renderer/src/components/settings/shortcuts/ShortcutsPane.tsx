@@ -59,6 +59,10 @@ export function ShortcutsPane(): React.JSX.Element {
         policy['mobile-emulator'].state === 'enabled'
       ] as const
     }, shallow)
+  const classicWorkspaceLayout = useAppStoreKey(
+    'settings',
+    (settings) => settings?.classicWorkspaceLayout === true
+  )
   const agentDashboardEnabled = useAppStoreKey(
     'settings',
     (settings) => settings?.experimentalAgentDashboardPopout === true
@@ -90,6 +94,7 @@ export function ShortcutsPane(): React.JSX.Element {
           conflictByAction,
           terminalShortcutPolicy,
           platform,
+          classicWorkspaceLayout,
           managedBrowserCreationEnabled,
           mobileEmulatorCreationEnabled,
           agentDashboardEnabled,
@@ -101,6 +106,7 @@ export function ShortcutsPane(): React.JSX.Element {
       ),
     [
       agentDashboardEnabled,
+      classicWorkspaceLayout,
       commonOverrides,
       conflictByAction,
       groups,

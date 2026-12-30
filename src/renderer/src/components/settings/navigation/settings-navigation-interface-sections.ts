@@ -32,6 +32,7 @@ export function buildInterfaceSettingsSections(
     worktreeCardStyleInSettings,
     sidebarAppearanceInSettings,
     floatingWorkspaceShortcutsActive,
+    classicWorkspaceLayout = false,
     workspaceBoardAvailable = true,
     showLocalNotifications = !isWebClient
   }: SettingsNavigationBuildOptions,
@@ -121,6 +122,7 @@ export function buildInterfaceSettingsSections(
         includeManagedBrowser: managedBrowserCreationEnabled,
         includeMobileEmulator: mobileEmulatorCreationEnabled,
         includeFloatingWorkspace: floatingWorkspaceShortcutsActive,
+        includeTabSplits: classicWorkspaceLayout,
         includeWorkspaceBoard: workspaceBoardAvailable
       }),
       group: 'interface'

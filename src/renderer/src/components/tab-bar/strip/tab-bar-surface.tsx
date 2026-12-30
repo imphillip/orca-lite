@@ -2,7 +2,7 @@ import React from 'react'
 import { createPortal } from 'react-dom'
 import { activateAndRevealWorkspace } from '@/lib/workspace/activation/worktree-activation'
 import { useAppStore } from '@/store/index'
-import { ChevronDown, ChevronLeft, ChevronRight, Plus } from 'lucide-react'
+import { ChevronDown, ChevronLeft, ChevronRight, Ellipsis, Plus } from 'lucide-react'
 import { useLatchedOpen } from '@/hooks/use-latched-open'
 import { translate } from '@/i18n/i18n'
 import type { Translate } from '@/i18n/use-translate'
@@ -169,7 +169,11 @@ export function renderTabBarSurface(
             })
           }
         >
-          <Plus className="w-3.5 h-3.5" />
+          {props.mode === 'sidebar' ? (
+            <Ellipsis className="size-3.5" />
+          ) : (
+            <Plus className="size-3.5" />
+          )}
         </button>
       </DropdownMenuTrigger>
       <TabBarNewTabMenuContentHost

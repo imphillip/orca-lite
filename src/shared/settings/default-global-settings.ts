@@ -22,6 +22,15 @@ import { DESKTOP_TERMINAL_SCROLLBACK_ROWS_DEFAULT } from '../terminal/replay/ter
 import { NESTED_WORKER_MAX_DEPTH_DEFAULT } from '../orchestration/workers/nested-worker-depth'
 import { getDefaultWorkspaceCleanupRules } from '../workspace-cleanup/workspace-cleanup-policy'
 
+export const DEFAULT_SIDEBAR_BUTTONS = {
+  showTasksButton: true,
+  showAutomationsButton: true,
+  showArtifactsButton: true,
+  showSkillsButton: true,
+  showPluginsButton: true,
+  showMobileButton: true
+} as const
+
 export function buildDefaultSettings(args: {
   workspaceDir: string
   appFontFamily: string
@@ -166,8 +175,7 @@ export function buildDefaultSettings(args: {
     prAutoRefresh: 'default',
     showTitlebarAppName: true,
     linuxTilingWindowMode: false,
-    showTasksButton: true,
-    showAutomationsButton: true,
+    ...DEFAULT_SIDEBAR_BUTTONS,
     artifactsEnabled: true,
     // New profiles only; stored profiles without the key load as false (normalizeLoadedGlobalSettings).
     artifactSharingEnabled: true,
@@ -176,11 +184,6 @@ export function buildDefaultSettings(args: {
     nestedWorkerMaxDepthDefaultedToFour: true,
     orchestrationWorkerAutoReleaseEnabled: true,
     orchestrationCoordinatorApprovalsEnabled: false,
-    showArtifactsButton: false,
-    showSkillsButton: false,
-    showPluginsButton: true,
-    // New profiles only; saved profiles without a choice keep it shown (keepMobileButtonForExistingProfiles).
-    showMobileButton: false,
     showPinnedWorktreesInGroups: false,
     ctrlTabOrderMode: 'mru',
     // Why: Orca-first keeps core shortcuts working from a focused terminal; TUI-ownership users opt in.

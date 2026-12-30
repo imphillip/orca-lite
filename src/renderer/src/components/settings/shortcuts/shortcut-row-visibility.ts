@@ -27,6 +27,7 @@ export function buildShortcutRowVisibility(
     terminalShortcutPolicy: TerminalShortcutPolicy
     platform: NodeJS.Platform
     managedBrowserCreationEnabled: boolean
+    classicWorkspaceLayout?: boolean
     mobileEmulatorCreationEnabled: boolean
     agentDashboardEnabled: boolean
     settingsSearchQuery: string
@@ -45,6 +46,7 @@ export function buildShortcutRowVisibility(
     rows: group.items
       .filter(
         (item) =>
+          (options.classicWorkspaceLayout || item.id !== 'tab.newBrowserSplitRight') &&
           (options.managedBrowserCreationEnabled ||
             (item.id !== 'tab.newBrowser' && item.id !== 'tab.newBrowserSplitRight')) &&
           (options.mobileEmulatorCreationEnabled || item.id !== 'tab.newSimulator') &&

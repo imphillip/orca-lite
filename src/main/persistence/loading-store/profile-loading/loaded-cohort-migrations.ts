@@ -24,6 +24,7 @@ import {
 } from './new-profile-cohort-seeds'
 import { isPlainRecord } from '../../../../shared/validation/plain-record'
 import { withLiteDesktopDefaults } from './initial-home-workspace-state'
+import { DEFAULT_SIDEBAR_BUTTONS } from '#shared/settings/default-global-settings'
 
 const APP_RAIL_ROLLOUT_KEYS = [
   'experimentalAppRail',
@@ -71,7 +72,7 @@ export class LoadedCohortMigrationOperations {
         }
       }
     }
-    if (!existingProfile && state.settings?.unifiedSidebarIntro === undefined) {
+    if (!this.runtime.serverProfile && state.settings?.unifiedSidebarIntro === undefined) {
       this.runtime.load.requestSave()
       state = {
         ...state,
@@ -215,7 +216,35 @@ export class LoadedCohortMigrationOperations {
     }
   }
 
-  /** New profiles start with the rail, Activity Center and Plugins on. Keep missing choices off for existing profiles. */
+  /** Apply each Lite default once so later changes to the sidebar persist. */
+  applyLiteSidebarDefaults(state: PersistedState): PersistedState {
+    const applyRail = !state.ui._liteSidebarDefaultsApplied
+    const hideThreads = !state.ui._liteThreadsDefaultApplied
+    if (this.runtime.serverProfile || (!applyRail && !hideThreads)) {
+      return state
+    }
+    this.runtime.load.requestSave()
+    return {
+      ...state,
+      settings: {
+        ...state.settings,
+        ...(applyRail && {
+          ...DEFAULT_SIDEBAR_BUTTONS,
+          skillsPageAvailable: true,
+          experimentalAppRail: false,
+          experimentalActivityCenter: false
+        }),
+        ...(hideThreads && { showThreadsSection: false })
+      },
+      ui: {
+        ...state.ui,
+        ...(applyRail && { appRailIntroSeen: true, _liteSidebarDefaultsApplied: true }),
+        _liteThreadsDefaultApplied: true
+      }
+    }
+  }
+
+  /** Keep missing choices off for existing profiles. */
   keepAppRailAndActivityCenterOffForExistingProfiles(
     state: PersistedState,
     savedProfile: unknown
@@ -233,7 +262,7 @@ export class LoadedCohortMigrationOperations {
     return { ...state, settings: { ...state.settings, ...off } }
   }
 
-  /** The sidebar Mobile item starts hidden for new profiles; profiles saved before without a choice keep it shown. */
+  /** Profiles saved before the Mobile toggle was introduced keep the shortcut visible. */
   keepMobileButtonForExistingProfiles(
     state: PersistedState,
     savedProfile: unknown

@@ -1,3 +1,4 @@
+import { visibleProjectGroups } from '@/lib/workspace/project-group-visibility'
 import { useMemo } from 'react'
 import { getRepoExecutionHostId } from '../../../../../shared/execution-host/execution-host'
 import { getFolderWorkspaceWorktreeHostId } from '#shared/folder-workspaces/folder-workspace-worktree'
@@ -27,7 +28,10 @@ export function useSettingsProjectTree(args: {
 }): readonly SettingsProjectTreeNode[] {
   const rawProjectGroups = useAppStoreKey('projectGroups')
   const projectGroups = useMemo(
-    () => rawProjectGroups.filter((group) => !isProjectsHiddenHost(getRepoExecutionHostId(group))),
+    () =>
+      visibleProjectGroups(rawProjectGroups).filter(
+        (group) => !isProjectsHiddenHost(getRepoExecutionHostId(group))
+      ),
     [rawProjectGroups]
   )
   const projectOrderBy = useAppStoreKey('projectOrderBy')
@@ -59,7 +63,7 @@ export function useSettingsProjectTree(args: {
         repoSections: args.repoSections,
         repos: args.repos,
         projectGroups,
-        hookSettingsGroups: args.hookSettingsGroups,
+        hookSettingsGroups: visibleProjectGroups(args.hookSettingsGroups),
         projectOrderBy,
         ...activity
       }),

@@ -142,7 +142,11 @@ export function handleTerminalWorkspaceKeyDown(
     handleNewBrowserTab()
     return
   }
-  if (!event.repeat && matchTabShortcut('tab.newBrowserSplitRight')) {
+  if (
+    !event.repeat &&
+    useAppStore.getState().settings?.classicWorkspaceLayout &&
+    matchTabShortcut('tab.newBrowserSplitRight')
+  ) {
     event.preventDefault()
     notifyTerminalCapture('tab.newBrowserSplitRight')
     if (

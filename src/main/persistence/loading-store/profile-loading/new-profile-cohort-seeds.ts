@@ -24,7 +24,7 @@ export const NEW_PROFILE_COHORT_SEEDS = {
   nativeChatContinueInTerminalButton: false,
   floatingWorkspaceInSettings: false,
   workspaceBoardAvailable: false,
-  skillsPageAvailable: false,
+  skillsPageAvailable: true,
   claudeCodeThemeSync: false,
   claudeCodeThemeSyncOffer: 'pending',
   experimentalNewWorktreeCardStyle: DEFAULT_EXPERIMENTAL_SETTINGS.experimentalNewWorktreeCardStyle,
@@ -33,12 +33,13 @@ export const NEW_PROFILE_COHORT_SEEDS = {
   experimentalAppRail: DEFAULT_EXPERIMENTAL_SETTINGS.experimentalAppRail,
   experimentalActivityCenter: DEFAULT_EXPERIMENTAL_SETTINGS.experimentalActivityCenter,
   showPluginsButton: true,
-  experimentalUnifiedSidebar: true,
-  unifiedSidebarView: { workspaces: false, threadGroupBy: 'none' },
+  experimentalUnifiedSidebar: false,
+  showThreadsSection: false,
+  unifiedSidebarView: { workspaces: true, threadGroupBy: 'repo' },
   sidebarSectionsIntro: 'new',
-  // For people who knew the old sidebar; an update never makes a new profile eligible.
+  // Lite keeps workspace navigation as the default without prompting to switch.
   unifiedSidebarIntro: 'dismissed',
-  showMobileButton: false,
+  showMobileButton: true,
   deleteOrcaChatsWithWorkspace: true,
   deleteAgentTranscriptsWithWorkspace: false,
   terminalEqualizeSplitsNoticePending: false,
@@ -133,7 +134,7 @@ export const NEW_PROFILE_FIRST_RUN_UI_SEEDS = {
 } as const satisfies Partial<PersistedState['ui']>
 
 export const NEW_PROFILE_UI_SEEDS = {
-  groupBy: 'none',
+  groupBy: 'repo',
   ...NEW_PROFILE_WORKTREE_CARD_NOTICES,
   ...NEW_PROFILE_FIRST_RUN_UI_SEEDS
 } as const satisfies Partial<PersistedState['ui']>

@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react'
-import { FolderPlus, Plus } from 'lucide-react'
+import { FolderPlus, PanelsTopLeft, Plus } from 'lucide-react'
 import { useAppStoreKey } from '@/store/use-app-store-keys'
 import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/class-names'
@@ -23,11 +23,13 @@ import { appStoreActions } from '@/store/actions'
 function AddProjectButton({
   preserveWorkspaceBoardOpen,
   onMenuOpenChange,
-  compactIcon = false
+  compactIcon = false,
+  usePlus = false
 }: {
   preserveWorkspaceBoardOpen: boolean
   onMenuOpenChange?: (open: boolean) => void
   compactIcon?: boolean
+  usePlus?: boolean
 }): React.JSX.Element {
   const t = useTranslate()
   const openModal = appStoreActions.openModal
@@ -56,7 +58,11 @@ function AddProjectButton({
         aria-label={label}
         data-workspace-board-preserve-open={preserveWorkspaceBoardOpen ? '' : undefined}
       >
-        <FolderPlus className="size-3.5" strokeWidth={compactIcon ? 2 : 2.25} />
+        {usePlus ? (
+          <Plus className="size-3.5" strokeWidth={2.25} />
+        ) : (
+          <FolderPlus className="size-3.5" strokeWidth={compactIcon ? 2 : 2.25} />
+        )}
       </Button>
     </AddProjectMenu>
   )
@@ -64,10 +70,12 @@ function AddProjectButton({
 
 function NewWorkspaceButton({
   preserveWorkspaceBoardOpen,
+  flatList = false,
   projectScoped = false,
   windowScoped = false
 }: {
   preserveWorkspaceBoardOpen: boolean
+  flatList?: boolean
   projectScoped?: boolean
   windowScoped?: boolean
 }): React.JSX.Element {
@@ -110,7 +118,11 @@ function NewWorkspaceButton({
           }}
           onClick={handleCreateWorkspace}
         >
-          <Plus className="size-3.5" strokeWidth={2.25} />
+          {flatList ? (
+            <PanelsTopLeft className="size-3.5" />
+          ) : (
+            <Plus className="size-3.5" strokeWidth={2.25} />
+          )}
         </Button>
       </TooltipTrigger>
       <TooltipContent side="bottom" sideOffset={6}>
@@ -147,6 +159,12 @@ export function SidebarHeaderActions({
   folded?: boolean
 }): React.JSX.Element {
   const hideAddProject = projectScoped || windowScoped || (createInSearchRow && threadListOnly)
+  const liteLayout = useAppStoreKey(
+    'settings',
+    (settings) => settings?.classicWorkspaceLayout !== true
+  )
+  const groupedByProject = useAppStoreKey('groupBy') === 'repo'
+  const projectPlus = liteLayout && !hideAddProject && !createInSearchRow && !agentsViewActive
   const openMenusRef = useRef({ options: false, addProject: false })
   const [optionsOpen, setOptionsOpen] = useState(false)
   const [addProjectOpen, setAddProjectOpen] = useState(false)
@@ -220,7 +238,7 @@ export function SidebarHeaderActions({
       {createInSearchRow && !inboxShowing ? <UnifiedNewButton inHeading /> : null}
       {inboxShowing ? null : (
         <>
-          {createInSearchRow || hideAddProject || agentsViewActive ? null : (
+          {createInSearchRow || hideAddProject || agentsViewActive || projectPlus ? null : (
             <div className={cn('flex shrink-0 items-center', reveal)}>
               <AddProjectButton
                 preserveWorkspaceBoardOpen
@@ -231,11 +249,21 @@ export function SidebarHeaderActions({
           {createInSearchRow ? null : (
             <div className="relative -mr-2 flex shrink-0 items-center gap-0.5 bg-worktree-sidebar pr-2">
               {activityBell}
-              <NewWorkspaceButton
-                preserveWorkspaceBoardOpen
-                projectScoped={projectScoped}
-                windowScoped={windowScoped}
-              />
+              {(!projectPlus || !groupedByProject) && (
+                <NewWorkspaceButton
+                  preserveWorkspaceBoardOpen
+                  flatList={projectPlus}
+                  projectScoped={projectScoped}
+                  windowScoped={windowScoped}
+                />
+              )}
+              {projectPlus && (
+                <AddProjectButton
+                  preserveWorkspaceBoardOpen
+                  usePlus
+                  onMenuOpenChange={(open) => updateMenuOpen('addProject', open)}
+                />
+              )}
             </div>
           )}
         </>

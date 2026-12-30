@@ -24,6 +24,7 @@ export type SettingsNavigationBuildOptions = {
   /** From the keybinding snapshot, so Shortcuts search matches the listed rows. */
   floatingWorkspaceShortcutsActive: boolean
   /** Frozen cohort: new profiles never see the Workspace board, so its shortcut row is gone too. */
+  classicWorkspaceLayout?: boolean
   workspaceBoardAvailable?: boolean
   skillsPageAvailable?: boolean
   isDev: boolean

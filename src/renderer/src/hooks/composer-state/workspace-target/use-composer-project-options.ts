@@ -1,3 +1,4 @@
+import { visibleProjectGroups } from '@/lib/workspace/project-group-visibility'
 import { useMemo, useState } from 'react'
 import { useAppStateView } from '@/store/retained-views/app-state-view'
 import { useAppStoreKeyWhen } from '@/store/use-app-store-keys'
@@ -36,7 +37,7 @@ export function useComposerProjectOptions(
         projects,
         projectHostSetups,
         eligibleRepos: repos,
-        projectGroups,
+        projectGroups: visibleProjectGroups(projectGroups),
         hosts,
         groupingSettings
       })

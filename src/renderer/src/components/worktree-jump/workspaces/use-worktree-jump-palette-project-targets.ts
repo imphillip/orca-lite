@@ -51,6 +51,10 @@ export function useWorktreeJumpPaletteProjectTargets({
   defaultHostId
 }: WorktreeJumpPaletteProjectTargetsInput) {
   const floatingWorkspaceShortcutsActive = useAppStore(selectFloatingWorkspaceShortcutsActive)
+  const classicWorkspaceLayout = useAppStoreKey(
+    'settings',
+    (settings) => settings?.classicWorkspaceLayout === true
+  )
   const groupingSettings = useAppStoreKey('settings', (settings) =>
     getProjectGroupingSettings(settings)
   )
@@ -65,11 +69,13 @@ export function useWorktreeJumpPaletteProjectTargets({
   const actionResults = useMemo(
     () =>
       buildCmdJActionResults([
-        ...getCmdJQuickActions(),
+        ...getCmdJQuickActions().filter(
+          (action) => classicWorkspaceLayout || action.id !== 'new-browser-tab-split-right'
+        ),
         ...buildPluginNewFileQuickActions(pluginNewFiles),
         ...buildPluginQuickActions(pluginCommands, floatingWorkspaceShortcutsActive)
       ]),
-    [floatingWorkspaceShortcutsActive, pluginCommands, pluginNewFiles]
+    [classicWorkspaceLayout, floatingWorkspaceShortcutsActive, pluginCommands, pluginNewFiles]
   )
   const renderableProjectRepoIds = useMemo(() => {
     const ids = new Set<string>()
