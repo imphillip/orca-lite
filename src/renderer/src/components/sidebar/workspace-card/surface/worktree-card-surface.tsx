@@ -141,7 +141,6 @@ function CardSurface({ card }: CardSurfaceProps): React.JSX.Element {
     windowMarkerOwnerKey
   } = card
   const isWindowMarker = Boolean(windowMarkerOwnerKey || windowMarkerLabel)
-  const t = useTranslate()
   const { sidebarTabs, showTabs, setExpanded, createTarget, setCreateTarget } = useWorkspaceTabs(
     card,
     isWindowMarker
@@ -263,35 +262,14 @@ function CardSurface({ card }: CardSurfaceProps): React.JSX.Element {
         }
       >
         {sidebarTabs ? (
-          <div className="flex min-w-0 items-start gap-1">
-            <button
-              type="button"
-              className="flex size-5 shrink-0 items-center justify-center rounded-md hover:bg-worktree-sidebar-accent"
-              aria-label={t('lite.toggleTabs', 'Workspace tabs')}
-              aria-expanded={showTabs}
-              onPointerDown={(event) => event.stopPropagation()}
-              onClick={(event) => {
-                event.stopPropagation()
-                setExpanded(!showTabs)
-              }}
-            >
-              <ChevronRight className={cn('size-3.5', showTabs && 'rotate-90')} />
-            </button>
-            <div className="min-w-0 flex-1">{parentCardContent}</div>
-            <div
-              className="flex shrink-0 items-center"
-              onPointerDown={(event) => event.stopPropagation()}
-              onClick={(event) => event.stopPropagation()}
-            >
-              <div ref={setCreateTarget} />
-              {!worktree.isBare &&
-                !worktree.isArchived &&
-                !worktree.botOwner &&
-                !worktree.orchestrationProvenance && (
-                  <NewChatButton card={card} onOpening={() => setExpanded(true)} />
-                )}
-            </div>
-          </div>
+          <WorkspaceTabsRow
+            card={card}
+            expanded={showTabs}
+            setExpanded={setExpanded}
+            setCreateTarget={setCreateTarget}
+          >
+            {parentCardContent}
+          </WorkspaceTabsRow>
         ) : (
           parentCardContent
         )}
@@ -349,6 +327,80 @@ function CardSurface({ card }: CardSurfaceProps): React.JSX.Element {
   )
 }
 
+function WorkspaceTabsRow({
+  card,
+  expanded,
+  setExpanded,
+  setCreateTarget,
+  children
+}: {
+  card: WorktreeCardController
+  expanded: boolean
+  setExpanded: (expanded: boolean) => void
+  setCreateTarget: (target: HTMLDivElement | null) => void
+  children: React.ReactNode
+}) {
+  const t = useTranslate()
+  const { worktree } = card
+  return (
+    <div className="flex min-w-0 items-start gap-1">
+      <button
+        type="button"
+        className="flex size-5 shrink-0 items-center justify-center rounded-md hover:bg-worktree-sidebar-accent"
+        aria-label={t('lite.toggleTabs', 'Workspace tabs')}
+        aria-expanded={expanded}
+        onPointerDown={(event) => event.stopPropagation()}
+        onClick={(event) => {
+          event.stopPropagation()
+          setExpanded(!expanded)
+        }}
+      >
+        <ChevronRight className={cn('size-3.5', expanded && 'rotate-90')} />
+      </button>
+      <div className="min-w-0 flex-1">{children}</div>
+      <div
+        className="flex shrink-0 items-center"
+        onPointerDown={(event) => event.stopPropagation()}
+        onClick={(event) => event.stopPropagation()}
+      >
+        <div ref={setCreateTarget} />
+        {!worktree.isBare &&
+          !worktree.isArchived &&
+          !worktree.botOwner &&
+          !worktree.orchestrationProvenance && (
+            <NewChatButton card={card} onOpening={() => setExpanded(true)} />
+          )}
+      </div>
+    </div>
+  )
+}
+
+async function openWorkspaceChat(
+  { worktree, repo }: WorktreeCardController,
+  onOpening: () => void,
+  setBusy: (busy: boolean) => void,
+  fallbackError: string
+): Promise<void> {
+  const hostId = getWorktreeExecutionHostId(worktree, repo)
+  cancelPendingBotThreadOpen()
+  const intent = watchChatOpenIntent()
+  setBusy(true)
+  try {
+    const { startThread } = await import('../../threads/start-thread')
+    await startThread({ id: worktree.id, hostId }, intent.moved, {
+      launch: { requestedSurface: 'chat', launchSource: 'sidebar' },
+      onOpening
+    })
+  } catch (error) {
+    if (!intent.moved()) {
+      toast.error(error instanceof Error ? error.message : fallbackError)
+    }
+  } finally {
+    intent.stop()
+    setBusy(false)
+  }
+}
+
 function NewChatButton({
   card,
   onOpening
@@ -359,29 +411,6 @@ function NewChatButton({
   const t = useTranslate()
   const [busy, setBusy] = useState(false)
   const label = t('threads.newChat', 'New chat')
-  async function openChat() {
-    const { worktree, repo } = card
-    const hostId = getWorktreeExecutionHostId(worktree, repo)
-    cancelPendingBotThreadOpen()
-    const intent = watchChatOpenIntent()
-    setBusy(true)
-    try {
-      const { startThread } = await import('../../threads/start-thread')
-      await startThread({ id: worktree.id, hostId }, intent.moved, {
-        launch: { requestedSurface: 'chat', launchSource: 'sidebar' },
-        onOpening
-      })
-    } catch (error) {
-      if (!intent.moved()) {
-        toast.error(
-          error instanceof Error ? error.message : t('threads.error', 'Could not start thread')
-        )
-      }
-    } finally {
-      intent.stop()
-      setBusy(false)
-    }
-  }
   return (
     <Tooltip>
       <TooltipTrigger asChild>
@@ -392,7 +421,14 @@ function NewChatButton({
           className="size-5"
           aria-label={label}
           disabled={busy || card.isRuntimeDisconnected}
-          onClick={() => void openChat()}
+          onClick={() =>
+            void openWorkspaceChat(
+              card,
+              onOpening,
+              setBusy,
+              t('threads.error', 'Could not start thread')
+            )
+          }
         >
           <Plus className="size-3.5" />
         </Button>

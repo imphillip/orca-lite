@@ -9,7 +9,7 @@ import {
   writeFileSync
 } from 'node:fs'
 import { tmpdir } from 'node:os'
-import { join } from 'node:path'
+import { dirname, join } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import {
@@ -87,7 +87,7 @@ function createFixture(bundleName = 'Orca.app'): Fixture {
     homeDir,
     'Library',
     'Caches',
-    'com.stablyai.orca.ShipIt',
+    'ai.aclaw.orca-lite.ShipIt',
     'ShipItState.plist'
   )
   const baseNow = 1_700_000_000_000
@@ -118,7 +118,7 @@ function createFixture(bundleName = 'Orca.app'): Fixture {
   }
 
   const writeShipIt = (payload: Record<string, unknown> | string): void => {
-    mkdirSync(join(homeDir, 'Library', 'Caches', 'com.stablyai.orca.ShipIt'), { recursive: true })
+    mkdirSync(dirname(shipItPath), { recursive: true })
     writeFileSync(shipItPath, typeof payload === 'string' ? payload : JSON.stringify(payload))
   }
 
