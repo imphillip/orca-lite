@@ -220,7 +220,8 @@ export class LoadedCohortMigrationOperations {
   applyLiteSidebarDefaults(state: PersistedState): PersistedState {
     const applyRail = !state.ui._liteSidebarDefaultsApplied
     const hideThreads = !state.ui._liteThreadsDefaultApplied
-    if (this.runtime.serverProfile || (!applyRail && !hideThreads)) {
+    const hideShortcuts = !state.ui._liteShortcutDefaultsApplied
+    if (this.runtime.serverProfile || (!applyRail && !hideThreads && !hideShortcuts)) {
       return state
     }
     this.runtime.load.requestSave()
@@ -234,12 +235,18 @@ export class LoadedCohortMigrationOperations {
           experimentalAppRail: false,
           experimentalActivityCenter: false
         }),
-        ...(hideThreads && { showThreadsSection: false })
+        ...(hideThreads && { showThreadsSection: false }),
+        ...(hideShortcuts && {
+          showTasksButton: false,
+          showSkillsButton: false,
+          showArtifactsButton: false
+        })
       },
       ui: {
         ...state.ui,
         ...(applyRail && { appRailIntroSeen: true, _liteSidebarDefaultsApplied: true }),
-        _liteThreadsDefaultApplied: true
+        _liteThreadsDefaultApplied: true,
+        _liteShortcutDefaultsApplied: true
       }
     }
   }

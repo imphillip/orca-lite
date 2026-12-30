@@ -232,6 +232,7 @@ export const UI_STATE_GLOBAL_FIELDS = [
   '_jiraIssueWorktreeCardPropertyDefaulted',
   '_liteSidebarDefaultsApplied',
   '_liteThreadsDefaultApplied',
+  '_liteShortcutDefaultsApplied',
   '_kimiStatusBarDefaultAdded',
   '_minimaxStatusBarDefaultAdded',
   '_mistralVibeStatusBarDefaultAdded',

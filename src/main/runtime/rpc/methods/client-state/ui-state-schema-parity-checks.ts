@@ -19,6 +19,7 @@ type MainOwnedUIState =
   | '_hostWorktreeCardPropertyDefaulted'
   | '_liteSidebarDefaultsApplied'
   | '_liteThreadsDefaultApplied'
+  | '_liteShortcutDefaultsApplied'
   | 'starNagBaselineAgents'
   | 'starNagAppVersion'
   | 'starNagNextThreshold'

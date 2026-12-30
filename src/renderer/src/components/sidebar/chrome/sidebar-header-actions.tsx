@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react'
-import { FolderPlus, PanelsTopLeft, Plus } from 'lucide-react'
+import { Plus } from 'lucide-react'
 import { useAppStoreKey } from '@/store/use-app-store-keys'
 import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/class-names'
@@ -22,14 +22,10 @@ import { appStoreActions } from '@/store/actions'
 
 function AddProjectButton({
   preserveWorkspaceBoardOpen,
-  onMenuOpenChange,
-  compactIcon = false,
-  usePlus = false
+  onMenuOpenChange
 }: {
   preserveWorkspaceBoardOpen: boolean
   onMenuOpenChange?: (open: boolean) => void
-  compactIcon?: boolean
-  usePlus?: boolean
 }): React.JSX.Element {
   const t = useTranslate()
   const openModal = appStoreActions.openModal
@@ -58,11 +54,7 @@ function AddProjectButton({
         aria-label={label}
         data-workspace-board-preserve-open={preserveWorkspaceBoardOpen ? '' : undefined}
       >
-        {usePlus ? (
-          <Plus className="size-3.5" strokeWidth={2.25} />
-        ) : (
-          <FolderPlus className="size-3.5" strokeWidth={compactIcon ? 2 : 2.25} />
-        )}
+        <Plus className="size-3.5" />
       </Button>
     </AddProjectMenu>
   )
@@ -70,12 +62,10 @@ function AddProjectButton({
 
 function NewWorkspaceButton({
   preserveWorkspaceBoardOpen,
-  flatList = false,
   projectScoped = false,
   windowScoped = false
 }: {
   preserveWorkspaceBoardOpen: boolean
-  flatList?: boolean
   projectScoped?: boolean
   windowScoped?: boolean
 }): React.JSX.Element {
@@ -118,11 +108,7 @@ function NewWorkspaceButton({
           }}
           onClick={handleCreateWorkspace}
         >
-          {flatList ? (
-            <PanelsTopLeft className="size-3.5" />
-          ) : (
-            <Plus className="size-3.5" strokeWidth={2.25} />
-          )}
+          <Plus className="size-3.5" strokeWidth={2.25} />
         </Button>
       </TooltipTrigger>
       <TooltipContent side="bottom" sideOffset={6}>
@@ -158,13 +144,7 @@ export function SidebarHeaderActions({
   threadListOnly?: boolean
   folded?: boolean
 }): React.JSX.Element {
-  const hideAddProject = projectScoped || windowScoped || (createInSearchRow && threadListOnly)
-  const liteLayout = useAppStoreKey(
-    'settings',
-    (settings) => settings?.classicWorkspaceLayout !== true
-  )
-  const groupedByProject = useAppStoreKey('groupBy') === 'repo'
-  const projectPlus = liteLayout && !hideAddProject && !createInSearchRow && !agentsViewActive
+  const showAddProject = !projectScoped && !windowScoped && !agentsViewActive && !threadListOnly
   const openMenusRef = useRef({ options: false, addProject: false })
   const [optionsOpen, setOptionsOpen] = useState(false)
   const [addProjectOpen, setAddProjectOpen] = useState(false)
@@ -207,15 +187,6 @@ export function SidebarHeaderActions({
       data-sidebar-header-actions=""
       data-sidebar-actions-open={actionsPinned || undefined}
     >
-      {createInSearchRow && !inboxShowing && !hideAddProject && !agentsViewActive ? (
-        <div className={cn('flex shrink-0 items-center', reveal)}>
-          <AddProjectButton
-            preserveWorkspaceBoardOpen
-            compactIcon
-            onMenuOpenChange={(open) => updateMenuOpen('addProject', open)}
-          />
-        </div>
-      ) : null}
       <div
         ref={activityOptionsTarget}
         // The inbox adds Mark all read beside its options, so its slot grows with them.
@@ -235,38 +206,24 @@ export function SidebarHeaderActions({
           />
         )}
       </div>
-      {createInSearchRow && !inboxShowing ? <UnifiedNewButton inHeading /> : null}
-      {inboxShowing ? null : (
-        <>
-          {createInSearchRow || hideAddProject || agentsViewActive || projectPlus ? null : (
-            <div className={cn('flex shrink-0 items-center', reveal)}>
-              <AddProjectButton
-                preserveWorkspaceBoardOpen
-                onMenuOpenChange={(open) => updateMenuOpen('addProject', open)}
-              />
-            </div>
+      {!inboxShowing && (
+        <div className="relative -mr-2 flex shrink-0 items-center gap-0.5 bg-worktree-sidebar pr-2">
+          {activityBell}
+          {showAddProject ? (
+            <AddProjectButton
+              preserveWorkspaceBoardOpen
+              onMenuOpenChange={(open) => updateMenuOpen('addProject', open)}
+            />
+          ) : createInSearchRow ? (
+            <UnifiedNewButton inHeading />
+          ) : (
+            <NewWorkspaceButton
+              preserveWorkspaceBoardOpen
+              projectScoped={projectScoped}
+              windowScoped={windowScoped}
+            />
           )}
-          {createInSearchRow ? null : (
-            <div className="relative -mr-2 flex shrink-0 items-center gap-0.5 bg-worktree-sidebar pr-2">
-              {activityBell}
-              {(!projectPlus || !groupedByProject) && (
-                <NewWorkspaceButton
-                  preserveWorkspaceBoardOpen
-                  flatList={projectPlus}
-                  projectScoped={projectScoped}
-                  windowScoped={windowScoped}
-                />
-              )}
-              {projectPlus && (
-                <AddProjectButton
-                  preserveWorkspaceBoardOpen
-                  usePlus
-                  onMenuOpenChange={(open) => updateMenuOpen('addProject', open)}
-                />
-              )}
-            </div>
-          )}
-        </>
+        </div>
       )}
     </div>
   )

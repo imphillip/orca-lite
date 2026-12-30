@@ -23,10 +23,10 @@ import { NESTED_WORKER_MAX_DEPTH_DEFAULT } from '../orchestration/workers/nested
 import { getDefaultWorkspaceCleanupRules } from '../workspace-cleanup/workspace-cleanup-policy'
 
 export const DEFAULT_SIDEBAR_BUTTONS = {
-  showTasksButton: true,
+  showTasksButton: false,
   showAutomationsButton: true,
-  showArtifactsButton: true,
-  showSkillsButton: true,
+  showArtifactsButton: false,
+  showSkillsButton: false,
   showPluginsButton: true,
   showMobileButton: true
 } as const

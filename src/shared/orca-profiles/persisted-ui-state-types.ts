@@ -286,6 +286,7 @@ export type PersistedUIState = {
   appRailIntroSeen?: boolean
   _liteSidebarDefaultsApplied?: boolean
   _liteThreadsDefaultApplied?: boolean
+  _liteShortcutDefaultsApplied?: boolean
   /** One-shot pane banner explaining Claude Code's own diff panel; set when the user closes it. */
   claudeDiffPanelNoticeSeen?: boolean
   /** URL for new browser tabs; null = blank tab. */
