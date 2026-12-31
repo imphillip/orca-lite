@@ -378,6 +378,9 @@ const folderIcon = or(
   spec('type:=letters text:ne')
 )
 export const MAIN_ONLY_READ_ONLY_UI_CHECKS = {
+  _liteSidebarDefaultsApplied: isBool,
+  _liteThreadsDefaultApplied: isBool,
+  _liteShortcutDefaultsApplied: isBool,
   ...table(
     '_explorerDisplayRootMigrated _expandedWorktreeCardPropertiesDefaulted _jiraIssueWorktreeCardPropertyDefaulted _hostWorktreeCardPropertyDefaulted starNagCompleted onboardingSettled trayMinimizeNoticeShown windowFullScreen>b;starNagNextThreshold starNagCleanAgentRuns launchesSinceOnboardingClosed threadRecordsFloor>nn;starNagBaselineAgents starNagDeferredUntil>~nn;starNagAppVersion starNagAgentValueMomentAppVersion>~s;dashboardPopoutBounds>bd;petWindowAnchor>pa;onboardingLastLaunchId>s;mobileAnnouncementsSeen>sa'
   ),
