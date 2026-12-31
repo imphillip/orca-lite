@@ -31,13 +31,19 @@ export async function closeSettingsFile(store: object): Promise<void> {
 export async function startSettingsFile(
   store: Store,
   userDataPath: string,
-  profileId?: string
+  profileId?: string,
+  serverProfile = false
 ): Promise<void> {
   const enabled = await settingsFileEnabled(store)
   if (!enabled && !store.getSettings().settingsFileState) {
     return
   }
-  const service = new SettingsFileService(store, resolveSettingsFilePath(userDataPath, profileId))
+  const service = new SettingsFileService(
+    store,
+    resolveSettingsFilePath(userDataPath, profileId),
+    undefined,
+    serverProfile
+  )
   if (!enabled) {
     service.pause()
     return

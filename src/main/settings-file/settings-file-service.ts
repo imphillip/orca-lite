@@ -35,7 +35,7 @@ import { watchSettingsFile, type SettingsFileWatch } from './settings-file-watch
 const WRITE_DELAY_MS = 250
 const MAX_WRITE_ATTEMPTS = 5
 
-export type SettingsFileStore = Pick<Store, 'getSettings' | 'updateSettings'> &
+type SettingsFileStore = Pick<Store, 'getSettings' | 'updateSettings'> &
   StorePartsPick<{ preferences: 'onSettingsApplied' }>
 
 export type SettingsFileAppliedListener = (change: {
@@ -73,9 +73,13 @@ export class SettingsFileService {
   constructor(
     private readonly store: SettingsFileStore,
     readonly path: string,
-    private readonly home = homedir()
+    private readonly home = homedir(),
+    serverProfile = false
   ) {
     this.defaults = getDefaultSettings(home)
+    if (!serverProfile) {
+      this.defaults.agentDefaultSurface = 'chat'
+    }
     this.announcedStatus = this.getStatus()
     store.parts.preferences.onSettingsApplied((previous, next) => {
       if (this.applying) {
